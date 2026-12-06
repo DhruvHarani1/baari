@@ -1,0 +1,12 @@
+{
+  "name": "@baari/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "All user-facing text for Baari. English is the source; every other language must define every key.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

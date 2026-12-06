@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# build output
+.turbo/
+dist/
+web-build/
+coverage/
+*.tsbuildinfo
+
+# Expo
+.expo/
+expo-env.d.ts
+.metro-health-check*
+/apps/*/ios
+/apps/*/android
+.kotlin/
+*.orig.*
+
+# signing keys and certificates: never commit
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# environment files: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
+
+# logs / OS
+npm-debug.*
+yarn-error.*
+.DS_Store

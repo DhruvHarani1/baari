@@ -1,0 +1,15 @@
+{
+  "name": "@baari/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Typed client for the Baari backend (Supabase). Apps talk to the backend only through this package.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}

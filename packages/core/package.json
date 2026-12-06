@@ -1,0 +1,12 @@
+{
+  "name": "@baari/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure domain logic shared by every Baari surface: queue position, wait estimates, phone numbers.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}
