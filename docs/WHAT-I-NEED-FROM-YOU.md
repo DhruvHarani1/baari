@@ -127,16 +127,15 @@ into Supabase, because I never see it. So you paste these directly:
 
 Supabase → project **baari-prod** (and **baari-dev**) → **Edge Functions** → **Secrets** → **Add new secret**:
 
-| Name (exactly)               | Value                                                                                                                | When                 |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `RAZORPAY_KEY_ID`            | Razorpay Key Id                                                                                                      | Phase 4              |
-| `RAZORPAY_KEY_SECRET`        | Razorpay Key Secret                                                                                                  | Phase 4              |
-| `RAZORPAY_WEBHOOK_SECRET`    | the webhook secret you chose                                                                                         | Phase 4              |
-| `MSG91_AUTH_KEY`             | MSG91 → Settings → **Auth Key**                                                                                      | when DLT is approved |
-| `MSG91_OTP_TEMPLATE_ID`      | MSG91 template id for the OTP                                                                                        | when DLT is approved |
-| `MSG91_TEMPLATE_WALKIN_LINK` | MSG91 template id: walk-in tracking link                                                                             | when DLT is approved |
-| `MSG91_TEMPLATE_YOUR_TURN`   | MSG91 template id: "your turn"                                                                                       | when DLT is approved |
-| `SEND_SMS_HOOK_SECRET`       | Supabase → **Authentication** → **Hooks** → Send SMS: copy the secret it shows (I set up the hook and tell you when) | when DLT is approved |
+| Name (exactly)               | Value                                    | When                 |
+| ---------------------------- | ---------------------------------------- | -------------------- |
+| `RAZORPAY_KEY_ID`            | Razorpay Key Id                          | Phase 4              |
+| `RAZORPAY_KEY_SECRET`        | Razorpay Key Secret                      | Phase 4              |
+| `RAZORPAY_WEBHOOK_SECRET`    | the webhook secret you chose             | Phase 4              |
+| `MSG91_AUTH_KEY`             | MSG91 → Settings → **Auth Key**          | when DLT is approved |
+| `MSG91_OTP_TEMPLATE_ID`      | MSG91 template id for the OTP            | when DLT is approved |
+| `MSG91_TEMPLATE_WALKIN_LINK` | MSG91 template id: walk-in tracking link | when DLT is approved |
+| `MSG91_TEMPLATE_YOUR_TURN`   | MSG91 template id: "your turn"           | when DLT is approved |
 
 WhatsApp messages come later, through the same MSG91 account, once Meta approves the templates.
 
@@ -187,7 +186,7 @@ service account; I will send the 8 clicks when we get there.
 
 ## Progress checklist
 
-- [ ] 1.1 Supabase token
+- [x] 1.1 Supabase token (projects baari-dev and baari-prod created 2026-12-06)
 - [ ] 1.2 Cloudflare token + Account ID
 - [ ] 1.3 Expo token + username
 - [ ] 1.4 GitHub repository renamed to `baari`

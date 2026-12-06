@@ -7,6 +7,14 @@ pasted into chat). Steps marked **(founder)** need a person in a dashboard.
 Environments: **baari-dev** (testing, Razorpay test mode) and **baari-prod** (real clinics). Same steps,
 run once per project.
 
+| Project    | Ref                    | URL                                        | Publishable key (public)                         |
+| ---------- | ---------------------- | ------------------------------------------ | ------------------------------------------------ |
+| baari-dev  | `cufkkgtxnjrxfslzopem` | `https://cufkkgtxnjrxfslzopem.supabase.co` | `sb_publishable_nlw4Dn-6mVbL-IBGzyHkNw__2Eiob3p` |
+| baari-prod | `jvxeiooqnanjhcpkkscw` | `https://jvxeiooqnanjhcpkkscw.supabase.co` | `sb_publishable_71RMx9TqFN-8dfAAADFP6Q_ISyPayTG` |
+
+Both are in Mumbai (`ap-south-1`) on the Free plan; steps 1–6 below are done for both (2026-12-06).
+Free projects pause after a week without traffic: move baari-prod to Pro before the first clinic.
+
 ---
 
 ## 1. Supabase project (Mumbai)
@@ -19,33 +27,36 @@ run once per project.
    SUPABASE_ACCESS_TOKEN=… SUPABASE_YES=1 ./scripts/deploy-supabase.sh <ref>
    ```
 
-   This applies `supabase/migrations/` only. `seed.sql` (demo logins) is never pushed, and neither is
+   The database step runs `scripts/db-push-api.mjs`, which sends each new migration over HTTPS (Management
+   API SQL endpoint) and records it in `supabase_migrations.schema_migrations`, so it needs no database
+   password or open Postgres port, and `supabase db push` stays compatible. This applies `supabase/migrations/` only. `seed.sql` (demo logins) is never pushed, and neither is
    `supabase/config.jsonc` (it contains local test OTP numbers).
 
 3. Auth settings (Management API `PATCH /v1/projects/<ref>/config/auth`):
    - Email sign-in off; phone sign-in on; SMS confirmations on; OTP length 6, expiry 300 s.
    - `site_url` = `https://app.baari.in`; additional redirect URLs: `baari://`.
    - Rate limits: OTP 30/hour per project to start; raise after launch.
-   - **No** test OTP numbers in production. The dev project may keep `+91 99999 000xx` test numbers
-     for store reviewers (Play Console asks for a demo login).
-4. Send-SMS hook: Authentication → Hooks → Send SMS → HTTPS →
-   `https://<ref>.supabase.co/functions/v1/send-sms-hook`. Supabase shows a secret: store it as the
-   `SEND_SMS_HOOK_SECRET` function secret. Until MSG91 DLT is approved, the dev project can use
-   Supabase's built-in test numbers only.
+   - **No** test OTP numbers in production. The dev project keeps the `+91 99999 000xx` test numbers
+     (OTP `123456`, `sms_test_otp_valid_until` 2027-12-31) for testers and store reviewers.
+4. Send-SMS hook: set in the same auth PATCH (`hook_send_sms_enabled`, `hook_send_sms_uri` =
+   `https://<ref>.supabase.co/functions/v1/send-sms-hook`, `hook_send_sms_secrets` = a random
+   `v1,whsec_…` that Claude generates and also stores as the `SEND_SMS_HOOK_SECRET` function secret).
+   Until the MSG91 secrets exist the hook answers 500 "SMS is not configured", so only test numbers
+   can sign in.
 5. Edge Function secrets (Dashboard → Edge Functions → Secrets, or `supabase secrets set`):
 
-   | Secret                                                   | Who sets it                      | Value                                                        |
-   | -------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------ |
-   | `APP_URL`                                                | Claude                           | `https://app.baari.in` (dev: the Pages preview URL)          |
-   | `NOTIFY_CRON_SECRET`                                     | Claude (random, never shown)     | 32 random bytes, also stored in Vault (step 6)               |
-   | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                 | **(founder)**                    | Razorpay → Settings → API keys                               |
-   | `RAZORPAY_WEBHOOK_SECRET`                                | **(founder)**                    | the secret typed when creating the webhook (section 4)       |
-   | `RAZORPAY_PLANS`                                         | Claude                           | JSON printed by `scripts/razorpay-create-plans.mjs`          |
-   | `MSG91_AUTH_KEY`                                         | **(founder)**                    | MSG91 → API keys                                             |
-   | `MSG91_OTP_TEMPLATE_ID`                                  | **(founder)**                    | DLT-approved OTP template id                                 |
-   | `MSG91_TEMPLATE_WALKIN_LINK`, `MSG91_TEMPLATE_YOUR_TURN` | **(founder)**                    | DLT-approved template ids (texts in `packages/i18n` `sms.*`) |
-   | `SEND_SMS_HOOK_SECRET`                                   | **(founder)** copies from step 4 | `v1,whsec_…`                                                 |
-   | `EXPO_ACCESS_TOKEN` (optional)                           | **(founder)**                    | only if "enhanced push security" is turned on in Expo        |
+   | Secret                                                   | Who sets it                  | Value                                                        |
+   | -------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------ |
+   | `APP_URL`                                                | Claude                       | `https://app.baari.in` (dev: the Pages preview URL)          |
+   | `NOTIFY_CRON_SECRET`                                     | Claude (random, never shown) | 32 random bytes, also stored in Vault (step 6)               |
+   | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                 | **(founder)**                | Razorpay → Settings → API keys                               |
+   | `RAZORPAY_WEBHOOK_SECRET`                                | **(founder)**                | the secret typed when creating the webhook (section 4)       |
+   | `RAZORPAY_PLANS`                                         | Claude                       | JSON printed by `scripts/razorpay-create-plans.mjs`          |
+   | `MSG91_AUTH_KEY`                                         | **(founder)**                | MSG91 → API keys                                             |
+   | `MSG91_OTP_TEMPLATE_ID`                                  | **(founder)**                | DLT-approved OTP template id                                 |
+   | `MSG91_TEMPLATE_WALKIN_LINK`, `MSG91_TEMPLATE_YOUR_TURN` | **(founder)**                | DLT-approved template ids (texts in `packages/i18n` `sms.*`) |
+   | `SEND_SMS_HOOK_SECRET`                                   | Claude (random, never shown) | `v1,whsec_…`, same value as the hook secret (step 4)         |
+   | `EXPO_ACCESS_TOKEN` (optional)                           | **(founder)**                | only if "enhanced push security" is turned on in Expo        |
 
 6. Notification worker schedule: Vault → add `project_url` and `notify_cron_secret`, then run
    [`supabase/cron/schedule-notify.sql`](../../supabase/cron/schedule-notify.sql) in the SQL editor.
