@@ -1,0 +1,70 @@
+/**
+ * Error codes raised by the database functions (private.fail('<code>') in supabase/migrations).
+ * A test checks this list against the migrations, and that every code has a translated message
+ * (`error.<code>` in @baari/i18n).
+ */
+export const BACKEND_ERROR_CODES = [
+  'already_booked',
+  'booking_not_open_yet',
+  'bookings_closed',
+  'cannot_remove_owner',
+  'clinic_not_accepting_bookings',
+  'daily_booking_limit',
+  'doctor_limit_reached',
+  'doctor_unavailable',
+  'invalid_code',
+  'invalid_role',
+  'invalid_token_state',
+  'not_allowed',
+  'not_authenticated',
+  'nothing_to_undo',
+  'organization_limit_reached',
+  'organization_not_found',
+  'organization_suspended',
+  'person_not_found',
+  'queue_closed',
+  'queue_full',
+  'remote_booking_disabled',
+  'session_ended',
+  'session_not_found',
+  'session_not_today',
+  'staff_limit_reached',
+  'subscription_inactive',
+  'token_not_cancellable',
+  'token_not_found',
+  'token_not_today',
+  'undo_expired',
+  'version_conflict',
+] as const;
+
+export type BackendErrorCode = (typeof BACKEND_ERROR_CODES)[number];
+/** Codes the client adds: no connection, or something unexpected. */
+export type ErrorCode = BackendErrorCode | 'network' | 'unknown';
+
+export class BaariError extends Error {
+  override name = 'BaariError';
+  constructor(
+    public readonly code: ErrorCode,
+    /** Original message, for logs only. Never show it to users; translate `code` instead. */
+    public readonly detail?: string,
+  ) {
+    super(code);
+  }
+}
+
+function isBackendCode(value: string): value is BackendErrorCode {
+  return (BACKEND_ERROR_CODES as readonly string[]).includes(value);
+}
+
+/** Convert a Supabase/PostgREST/fetch error into a BaariError with a translatable code. */
+export function toBaariError(error: unknown): BaariError {
+  if (error instanceof BaariError) return error;
+  const e = (error ?? {}) as { code?: string; message?: string; name?: string };
+  const message = typeof e.message === 'string' ? e.message : String(error);
+  if (e.code === 'P0001' && isBackendCode(message)) return new BaariError(message, message);
+  if (e.name === 'TypeError' || /network|fetch|Failed to fetch|timeout/i.test(message)) {
+    return new BaariError('network', message);
+  }
+  if (e.code === '42501') return new BaariError('not_allowed', message);
+  return new BaariError('unknown', message);
+}

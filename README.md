@@ -5,7 +5,7 @@
 - **Patients:** Android app or web (`app.baari.in`), or a no-login tracking link sent by WhatsApp/SMS.
 - **Clinics:** the same app in clinic mode: doctor, receptionist and owner, on Android or a desk PC browser.
 
-Product, system design, database and roadmap: **[docs/PLAN.md](docs/PLAN.md)**.
+Product, system design, database and roadmap: **[docs/PLAN.md](docs/PLAN.md)**. Accounts and access needed from the founder: **[docs/WHAT-I-NEED-FROM-YOU.md](docs/WHAT-I-NEED-FROM-YOU.md)**.
 
 ## Repository layout
 
@@ -34,4 +34,4 @@ pnpm db:start     # local Supabase (Postgres, Auth, Realtime) in Docker
 
 Copy `.env.example` to `apps/baari/.env.local` and fill in the values printed by `pnpm db:start`.
 
-Current status: **Phase 0 (foundations).** Screens show sample data, marked "Preview with sample data". The backend arrives in Phase 1.
+Current status: **Phase 1 done**: database, security rules and queue functions with 80 database tests (`pnpm db:test`, needs `pnpm db:start`). Local demo logins: +91 99999 00001 (doctor/owner), 00002 (receptionist), 00003 (patient), OTP 123456.

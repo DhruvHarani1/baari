@@ -1,4 +1,5 @@
 import { createClient, type SupportedStorage } from '@supabase/supabase-js';
+import type { Database } from './database.types';
 import type { BackendConfig } from './config';
 
 export interface CreateBaariClientOptions {
@@ -12,7 +13,7 @@ export interface CreateBaariClientOptions {
 }
 
 export function createBaariClient(config: BackendConfig, options: CreateBaariClientOptions = {}) {
-  return createClient(config.supabaseUrl, config.supabaseAnonKey, {
+  return createClient<Database>(config.supabaseUrl, config.supabaseAnonKey, {
     auth: {
       storage: options.storage,
       persistSession: true,

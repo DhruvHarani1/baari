@@ -1,0 +1,142 @@
+import type { BaariClient } from './client';
+import type { Database } from './database.types';
+import { toBaariError } from './errors';
+import type {
+  CallNextResult,
+  OrgType,
+  QueueSnapshot,
+  QueueState,
+  TokenStatusView,
+  WalkinResult,
+  MemberRole,
+} from './views';
+
+type Fns = Database['public']['Functions'];
+
+/** Random id for idempotent retries (same id = same action, never applied twice). */
+export function newRequestId(): string {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+    const r = (Math.random() * 16) | 0;
+    return (ch === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+async function call<T, F extends keyof Fns>(
+  client: BaariClient,
+  fn: F,
+  args: Fns[F]['Args'],
+): Promise<T> {
+  let result;
+  try {
+    // The generated types know the arguments; results are JSON we describe in views.ts.
+    result = await client.rpc(fn as never, args as never);
+  } catch (e) {
+    throw toBaariError(e);
+  }
+  if (result.error) throw toBaariError(result.error);
+  return result.data as T;
+}
+
+/** Every backend operation the apps use. Apps never call client.rpc or write tables directly. */
+export function baariApi(client: BaariClient) {
+  return {
+    // Organisation
+    createOrganization: (name: string, type: OrgType, clinic: Record<string, unknown> = {}) =>
+      call<{ organization_id: string; clinic_id: string }, 'create_organization'>(
+        client,
+        'create_organization',
+        {
+          p_name: name,
+          p_type: type,
+          p_clinic: clinic as never,
+        },
+      ),
+    inviteMember: (orgId: string, phone: string, role: Exclude<MemberRole, 'owner'>) =>
+      call<string, 'invite_member'>(client, 'invite_member', {
+        p_org: orgId,
+        p_phone: phone,
+        p_role: role,
+      }),
+    acceptMyInvites: () => call<number, 'accept_my_invites'>(client, 'accept_my_invites', {}),
+    removeMember: (membershipId: string) =>
+      call<void, 'remove_member'>(client, 'remove_member', { p_membership_id: membershipId }),
+    setOrganizationStatus: (orgId: string, status: Database['public']['Enums']['org_status']) =>
+      call<void, 'set_organization_status'>(client, 'set_organization_status', {
+        p_org: orgId,
+        p_status: status,
+      }),
+
+    // Patient
+    bookToken: (sessionId: string, personId: string, requestId = newRequestId()) =>
+      call<TokenStatusView, 'book_token'>(client, 'book_token', {
+        p_session_id: sessionId,
+        p_person_id: personId,
+        p_request_id: requestId,
+      }),
+    checkIn: (tokenId: string) =>
+      call<TokenStatusView, 'check_in'>(client, 'check_in', { p_token_id: tokenId }),
+    checkInAtClinic: (deskCode: string) =>
+      call<number, 'check_in_at_clinic'>(client, 'check_in_at_clinic', { p_desk_code: deskCode }),
+    cancelToken: (tokenId: string) =>
+      call<TokenStatusView, 'cancel_token'>(client, 'cancel_token', { p_token_id: tokenId }),
+    getMyTokens: () => call<TokenStatusView[], 'get_my_tokens'>(client, 'get_my_tokens', {}),
+    getPublicTokenStatus: (code: string) =>
+      call<TokenStatusView | null, 'get_public_token_status'>(client, 'get_public_token_status', {
+        p_code: code,
+      }),
+
+    // Staff
+    openTodayQueue: (sessionId: string) =>
+      call<QueueState, 'open_today_queue'>(client, 'open_today_queue', { p_session_id: sessionId }),
+    getQueueSnapshot: (queueId: string) =>
+      call<QueueSnapshot, 'get_queue_snapshot'>(client, 'get_queue_snapshot', {
+        p_queue_id: queueId,
+      }),
+    addWalkin: (
+      sessionId: string,
+      name: string,
+      opts: { phone?: string; priority?: boolean; requestId?: string } = {},
+    ) =>
+      call<WalkinResult, 'add_walkin'>(client, 'add_walkin', {
+        p_session_id: sessionId,
+        p_name: name,
+        p_phone: opts.phone,
+        p_priority: opts.priority ?? false,
+        p_request_id: opts.requestId ?? newRequestId(),
+      }),
+    callNext: (queueId: string, expectedVersion?: number, requestId = newRequestId()) =>
+      call<CallNextResult, 'call_next'>(client, 'call_next', {
+        p_queue_id: queueId,
+        p_expected_version: expectedVersion,
+        p_request_id: requestId,
+      }),
+    undoLast: (queueId: string) =>
+      call<QueueState, 'undo_last'>(client, 'undo_last', { p_queue_id: queueId }),
+    skipToken: (tokenId: string) =>
+      call<QueueState, 'skip_token'>(client, 'skip_token', { p_token_id: tokenId }),
+    recallToken: (tokenId: string) =>
+      call<QueueState, 'recall_token'>(client, 'recall_token', { p_token_id: tokenId }),
+    prioritizeToken: (tokenId: string) =>
+      call<QueueState, 'prioritize_token'>(client, 'prioritize_token', { p_token_id: tokenId }),
+    markArrived: (tokenId: string) =>
+      call<QueueState, 'mark_arrived'>(client, 'mark_arrived', { p_token_id: tokenId }),
+    pauseQueue: (queueId: string, message?: string) =>
+      call<QueueState, 'pause_queue'>(client, 'pause_queue', {
+        p_queue_id: queueId,
+        p_message: message,
+      }),
+    resumeQueue: (queueId: string) =>
+      call<QueueState, 'resume_queue'>(client, 'resume_queue', { p_queue_id: queueId }),
+    setBookingsClosed: (queueId: string, closed: boolean) =>
+      call<QueueState, 'set_bookings_closed'>(client, 'set_bookings_closed', {
+        p_queue_id: queueId,
+        p_closed: closed,
+      }),
+    closeQueue: (queueId: string) =>
+      call<QueueState, 'close_queue'>(client, 'close_queue', { p_queue_id: queueId }),
+  };
+}
+
+export type BaariApi = ReturnType<typeof baariApi>;

@@ -4,7 +4,7 @@
 >
 > Tagline: **"Ghar baithe apni baari dekho."** (Watch your turn from home.)
 
-Status: **Plan v2: decisions agreed** (see [§15 Decisions](#15-decisions)). **Phase 0 (foundations) done**; next is Phase 1 (core queue backend).
+Status: **Plan v2: decisions agreed** (see [§15 Decisions](#15-decisions)). **Phases 0–1 done** (foundations, core queue backend); next is Phase 2 (clinic mode).
 
 **Platforms:** **Web + Android** from day one, both for patients and for clinics. Doctors and receptionists who do not want to install anything just open the website; iPhone users use the web version until an iOS app ships (the same codebase builds for iOS later).
 

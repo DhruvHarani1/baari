@@ -11,5 +11,8 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@baari/i18n": "workspace:*"
   }
 }
