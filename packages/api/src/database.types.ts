@@ -55,6 +55,28 @@ export type Database = {
           },
         ];
       };
+      billing_events: {
+        Row: {
+          event: string;
+          id: string;
+          razorpay_subscription_id: string | null;
+          received_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          event: string;
+          id: string;
+          razorpay_subscription_id?: string | null;
+          received_at?: string;
+        };
+        Update: {
+          event?: string;
+          id?: string;
+          razorpay_subscription_id?: string | null;
+          received_at?: string;
+        };
+        Relationships: [];
+      };
       clinic_secrets: {
         Row: {
           clinic_id: string;
@@ -452,6 +474,22 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      invoice_counters: {
+        Row: {
+          financial_year: string;
+          last_no: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          financial_year: string;
+          last_no?: number;
+        };
+        Update: {
+          financial_year?: string;
+          last_no?: number;
+        };
+        Relationships: [];
       };
       memberships: {
         Row: {
@@ -1043,12 +1081,17 @@ export type Database = {
       };
       subscriptions: {
         Row: {
+          billing_interval: string;
+          cancel_at_period_end: boolean;
           created_at: string;
           current_period_end: string | null;
           current_period_start: string | null;
           id: string;
           organization_id: string;
+          override_note: string | null;
           override_until: string | null;
+          pending_interval: string | null;
+          pending_plan_id: string | null;
           plan_id: string;
           razorpay_subscription_id: string | null;
           status: Database['public']['Enums']['subscription_status'];
@@ -1057,12 +1100,17 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          billing_interval?: string;
+          cancel_at_period_end?: boolean;
           created_at?: string;
           current_period_end?: string | null;
           current_period_start?: string | null;
           id?: string;
           organization_id: string;
+          override_note?: string | null;
           override_until?: string | null;
+          pending_interval?: string | null;
+          pending_plan_id?: string | null;
           plan_id: string;
           razorpay_subscription_id?: string | null;
           status?: Database['public']['Enums']['subscription_status'];
@@ -1070,12 +1118,17 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          billing_interval?: string;
+          cancel_at_period_end?: boolean;
           created_at?: string;
           current_period_end?: string | null;
           current_period_start?: string | null;
           id?: string;
           organization_id?: string;
+          override_note?: string | null;
           override_until?: string | null;
+          pending_interval?: string | null;
+          pending_plan_id?: string | null;
           plan_id?: string;
           razorpay_subscription_id?: string | null;
           status?: Database['public']['Enums']['subscription_status'];
@@ -1088,6 +1141,13 @@ export type Database = {
             columns: ['organization_id'];
             isOneToOne: true;
             referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'subscriptions_pending_plan_id_fkey';
+            columns: ['pending_plan_id'];
+            isOneToOne: false;
+            referencedRelation: 'plans';
             referencedColumns: ['id'];
           },
           {
@@ -1275,6 +1335,29 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_clinic_overview: { Args: { p_clinic: string }; Returns: Json };
+      admin_list_organizations: {
+        Args: { p_search?: string; p_status?: Database['public']['Enums']['org_status'] };
+        Returns: Json;
+      };
+      admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_override_subscription: {
+        Args: { p_note: string; p_org: string; p_plan_code: string; p_until: string };
+        Returns: undefined;
+      };
+      billing_apply_event: {
+        Args: { p_event: string; p_event_id: string; p_payment?: Json; p_subscription: Json };
+        Returns: boolean;
+      };
+      billing_attach_subscription: {
+        Args: { p_org: string; p_razorpay_subscription_id: string };
+        Returns: undefined;
+      };
+      billing_mark_cancelling: { Args: { p_org: string }; Returns: undefined };
+      billing_prepare: {
+        Args: { p_interval: string; p_org: string; p_plan_code: string };
+        Returns: Json;
+      };
       book_token: {
         Args: { p_person_id: string; p_request_id?: string; p_session_id: string };
         Returns: Json;
@@ -1297,6 +1380,7 @@ export type Database = {
         Returns: Json;
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      get_billing: { Args: { p_org: string }; Returns: Json };
       get_clinic_page: { Args: { p_slug: string }; Returns: Json };
       get_my_token: { Args: { p_token_id: string }; Returns: Json };
       get_my_tokens: { Args: Record<PropertyKey, never>; Returns: Json };

@@ -21,6 +21,7 @@ import {
 } from '@baari/ui';
 import { TokenActionsSheet } from '@/components/token-actions-sheet';
 import { WalkinSheet } from '@/components/walkin-sheet';
+import { SubscriptionBanner } from '@/components/subscription-banner';
 import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/backend';
 import { useClinicDoctors } from '@/lib/clinic-data';
@@ -110,6 +111,7 @@ export default function ClinicQueue() {
       {activeClinic.orgStatus === 'pending_verification' ? (
         <Banner tone="info">{t('clinic.pending')}</Banner>
       ) : null}
+      <SubscriptionBanner />
       {sessions.length === 0 && !doctors.isLoading ? (
         <Banner tone="warning">{t('clinic.queue.noSessionsToday')}</Banner>
       ) : null}

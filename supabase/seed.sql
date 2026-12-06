@@ -2,6 +2,7 @@
 --   +91 99999 00001  Dr. Sharma: clinic owner + doctor
 --   +91 99999 00002  Receptionist
 --   +91 99999 00003  Patient (with a family member)
+--   +91 99999 00009  Baari platform admin (web: /admin)
 
 insert into auth.users (id, instance_id, aud, role, phone, phone_confirmed_at, created_at, updated_at,
   confirmation_token, recovery_token, email_change_token_new, email_change, phone_change,
@@ -12,12 +13,17 @@ select id::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authe
 from (values
   ('11111111-1111-1111-1111-111111111111', '919999900001'),
   ('22222222-2222-2222-2222-222222222222', '919999900002'),
-  ('33333333-3333-3333-3333-333333333333', '919999900003')
+  ('33333333-3333-3333-3333-333333333333', '919999900003'),
+  ('66666666-6666-6666-6666-666666666666', '919999900006'),
+  ('99999999-9999-9999-9999-999999999999', '919999900009')
 ) as u(id, phone);
 
 update public.profiles set full_name = 'Dr. Anil Sharma' where id = '11111111-1111-1111-1111-111111111111';
 update public.profiles set full_name = 'Pooja (Reception)' where id = '22222222-2222-2222-2222-222222222222';
 update public.profiles set full_name = 'Ravi Kumar' where id = '33333333-3333-3333-3333-333333333333';
+update public.profiles set full_name = 'Dr. Neha Gupta' where id = '66666666-6666-6666-6666-666666666666';
+update public.profiles set full_name = 'Baari Admin', is_platform_admin = true
+where id = '99999999-9999-9999-9999-999999999999';
 
 insert into public.organizations (id, name, type, status, created_by, verified_at)
 values ('aaaaaaaa-0000-0000-0000-000000000001', 'Sharma Clinic (Demo)', 'clinic', 'active',
@@ -53,3 +59,19 @@ insert into public.patient_people (owner_profile_id, full_name, relation, year_o
 
 insert into public.display_screens (clinic_id, name, secret_code)
 values ('cccccccc-0000-0000-0000-000000000001', 'Waiting room TV', 'DEMOTV000001');
+
+-- A second clinic waiting for verification, for the admin panel.
+insert into public.organizations (id, name, type, status, created_by)
+values ('aaaaaaaa-0000-0000-0000-000000000002', 'Gupta Eye Care (Demo)', 'clinic', 'pending_verification',
+        '66666666-6666-6666-6666-666666666666');
+insert into public.subscriptions (organization_id, plan_id, status, trial_ends_at)
+select 'aaaaaaaa-0000-0000-0000-000000000002', id, 'trialing', now() + interval '30 days'
+from public.plans where code = 'clinic';
+insert into public.clinics (id, organization_id, name, city, pincode, slug)
+values ('cccccccc-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000002',
+        'Gupta Eye Care (Demo)', 'Nagpur', '440001', 'gupta-demo');
+insert into public.memberships (organization_id, profile_id, role)
+values ('aaaaaaaa-0000-0000-0000-000000000002', '66666666-6666-6666-6666-666666666666', 'owner');
+insert into public.doctors (clinic_id, display_name, speciality, registration_number, registration_council)
+values ('cccccccc-0000-0000-0000-000000000002', 'Dr. Neha Gupta', 'Ophthalmologist', 'MMC-654321',
+        'Maharashtra Medical Council');

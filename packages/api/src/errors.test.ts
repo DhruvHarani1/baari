@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dictionaries } from '@baari/i18n';
-import { BaariError, BACKEND_ERROR_CODES, toBaariError } from './errors';
+import { BaariError, BACKEND_ERROR_CODES, BILLING_ERROR_CODES, toBaariError } from './errors';
 
 const migrationsDir = join(__dirname, '../../../supabase/migrations');
 const codesInMigrations = new Set(
@@ -20,7 +20,7 @@ describe('backend error codes', () => {
   });
 
   it('all have a user-facing message', () => {
-    for (const code of [...BACKEND_ERROR_CODES, 'network', 'unknown']) {
+    for (const code of [...BACKEND_ERROR_CODES, ...BILLING_ERROR_CODES, 'network', 'unknown']) {
       expect(dictionaries.en, code).toHaveProperty(`error.${code}`);
     }
   });

@@ -319,6 +319,7 @@
         "919999900003": "123456",
         "919999900004": "123456",
         "919999900005": "123456",
+        "919999900009": "123456",
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
@@ -504,5 +505,7 @@
   // Edge Functions. "notify" is called by pg_cron with a shared secret header, not a user JWT.
   "functions": {
     "notify": { "verify_jwt": false },
+    // Razorpay signs its webhooks with a shared secret instead of a JWT.
+    "razorpay-webhook": { "verify_jwt": false },
   },
 }

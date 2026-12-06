@@ -131,3 +131,88 @@ export interface OrgMembers {
   }[];
   invites: { invite_id: string; role: MemberRole; phone: string; expires_at: string }[];
 }
+
+export type OrgStatus = Database['public']['Enums']['org_status'];
+export type SubscriptionStatus = Database['public']['Enums']['subscription_status'];
+
+export interface PlanView {
+  code: string;
+  name: string;
+  price_paise_monthly: number;
+  price_paise_yearly: number;
+  max_doctors: number;
+  max_staff: number;
+  included_messages: number;
+  features: Record<string, boolean>;
+}
+
+export interface BillingView {
+  status: SubscriptionStatus;
+  /** Whether the clinic can run (trial, paid, or admin override). */
+  ok: boolean;
+  plan_code: string;
+  billing_interval: 'monthly' | 'yearly';
+  trial_ends_at: string | null;
+  current_period_end: string | null;
+  override_until: string | null;
+  cancel_at_period_end: boolean;
+  has_razorpay: boolean;
+  pending_plan_code: string | null;
+  plans: PlanView[];
+  payments: {
+    amount_paise: number;
+    gst_paise: number;
+    status: string;
+    invoice_number: string | null;
+    paid_at: string | null;
+  }[];
+}
+
+export interface AdminOrganization {
+  organization_id: string;
+  name: string;
+  type: OrgType;
+  status: OrgStatus;
+  created_at: string;
+  verified_at: string | null;
+  owner_name: string | null;
+  owner_phone: string | null;
+  clinics: { clinic_id: string; name: string; city: string | null; slug: string }[];
+  doctors: {
+    name: string;
+    registration_number: string | null;
+    registration_council: string | null;
+  }[];
+  plan_code: string | null;
+  subscription_status: SubscriptionStatus | null;
+  trial_ends_at: string | null;
+  override_until: string | null;
+  tokens_7d: number;
+}
+
+export interface AdminClinicOverview {
+  clinic_id: string;
+  name: string;
+  slug: string;
+  city: string | null;
+  local_time: string;
+  queues: {
+    doctor: string;
+    session: string;
+    state: QueueState;
+    counts: Record<string, number> | null;
+    last_events: { type: string; at: string; token_no: number }[];
+  }[];
+  notifications_24h: Record<string, number> | null;
+}
+
+export interface AdminMetrics {
+  organizations: Record<string, number> | null;
+  subscriptions: Record<string, number> | null;
+  paying: number;
+  mrr_paise: number;
+  tokens_today: number;
+  tokens_7d: number;
+  active_clinics_7d: number;
+  notifications_24h: Record<string, number> | null;
+}

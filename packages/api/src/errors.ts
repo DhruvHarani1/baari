@@ -40,8 +40,26 @@ export const BACKEND_ERROR_CODES = [
 ] as const;
 
 export type BackendErrorCode = (typeof BACKEND_ERROR_CODES)[number];
+/** Codes returned by the billing Edge Function (supabase/functions/billing). */
+export const BILLING_ERROR_CODES = [
+  'already_subscribed',
+  'plan_change_contact_support',
+  'billing_not_configured',
+  'nothing_to_cancel',
+] as const;
+export type BillingErrorCode = (typeof BILLING_ERROR_CODES)[number];
+
 /** Codes the client adds: no connection, or something unexpected. */
-export type ErrorCode = BackendErrorCode | 'network' | 'unknown';
+export type ErrorCode = BackendErrorCode | BillingErrorCode | 'network' | 'unknown';
+
+export function isErrorCode(value: unknown): value is ErrorCode {
+  return (
+    typeof value === 'string' &&
+    ([...BACKEND_ERROR_CODES, ...BILLING_ERROR_CODES, 'network', 'unknown'] as string[]).includes(
+      value,
+    )
+  );
+}
 
 export class BaariError extends Error {
   override name = 'BaariError';

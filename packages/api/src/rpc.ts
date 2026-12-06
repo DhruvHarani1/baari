@@ -1,7 +1,12 @@
 import type { BaariClient } from './client';
 import type { Database } from './database.types';
-import { toBaariError } from './errors';
+import { BaariError, isErrorCode, toBaariError } from './errors';
 import type {
+  AdminClinicOverview,
+  AdminMetrics,
+  AdminOrganization,
+  BillingView,
+  OrgStatus,
   CallNextResult,
   ClinicPage,
   MyTokenView,
@@ -39,6 +44,27 @@ async function call<T, F extends keyof Fns>(
     throw toBaariError(e);
   }
   if (result.error) throw toBaariError(result.error);
+  return result.data as T;
+}
+
+/** Calls the billing Edge Function; its errors come back as `{ error: code }`. */
+async function invokeBilling<T>(client: BaariClient, body: Record<string, unknown>): Promise<T> {
+  let result;
+  try {
+    result = await client.functions.invoke('billing', { body });
+  } catch (e) {
+    throw toBaariError(e);
+  }
+  if (result.error) {
+    const response = (result.error as { context?: { json?: () => Promise<unknown> } }).context;
+    let code: unknown = null;
+    try {
+      code = ((await response?.json?.()) as { error?: unknown } | undefined)?.error;
+    } catch {
+      // body was not JSON
+    }
+    throw isErrorCode(code) ? new BaariError(code) : toBaariError(result.error);
+  }
   return result.data as T;
 }
 
@@ -106,6 +132,48 @@ export function baariApi(client: BaariClient) {
     unregisterDevice: (pushToken: string) =>
       call<void, 'unregister_device'>(client, 'unregister_device', { p_push_token: pushToken }),
     deleteMyAccount: () => call<void, 'delete_my_account'>(client, 'delete_my_account', {}),
+
+    // Billing (owner)
+    getBilling: (orgId: string) =>
+      call<BillingView, 'get_billing'>(client, 'get_billing', { p_org: orgId }),
+    startSubscription: (orgId: string, planCode: string, interval: 'monthly' | 'yearly') =>
+      invokeBilling<{ url: string }>(client, {
+        action: 'subscribe',
+        organization_id: orgId,
+        plan_code: planCode,
+        interval,
+      }),
+    cancelSubscription: (orgId: string) =>
+      invokeBilling<{ ok: true }>(client, { action: 'cancel', organization_id: orgId }),
+
+    // Platform admin
+    adminListOrganizations: (status: OrgStatus | null, search: string | null) =>
+      call<AdminOrganization[], 'admin_list_organizations'>(client, 'admin_list_organizations', {
+        p_status: status ?? undefined,
+        p_search: search ?? undefined,
+      }),
+    adminSetOrganizationStatus: (orgId: string, status: OrgStatus) =>
+      call<void, 'set_organization_status'>(client, 'set_organization_status', {
+        p_org: orgId,
+        p_status: status,
+      }),
+    adminOverrideSubscription: (
+      orgId: string,
+      planCode: string,
+      until: string | null,
+      note: string,
+    ) =>
+      call<void, 'admin_override_subscription'>(client, 'admin_override_subscription', {
+        p_org: orgId,
+        p_plan_code: planCode,
+        p_until: until ?? undefined,
+        p_note: note,
+      } as never),
+    adminClinicOverview: (clinicId: string) =>
+      call<AdminClinicOverview | null, 'admin_clinic_overview'>(client, 'admin_clinic_overview', {
+        p_clinic: clinicId,
+      }),
+    adminMetrics: () => call<AdminMetrics, 'admin_metrics'>(client, 'admin_metrics', {}),
     getPublicTokenStatus: (code: string) =>
       call<TokenStatusView | null, 'get_public_token_status'>(client, 'get_public_token_status', {
         p_code: code,

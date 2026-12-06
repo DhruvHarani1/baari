@@ -20,6 +20,7 @@ import { useAuth } from '@/lib/auth';
 import { api, supabase } from '@/lib/backend';
 import { useClinicDoctors } from '@/lib/clinic-data';
 import { useErrorText } from '@/lib/errors';
+import type { MessageKey } from '@baari/i18n';
 import { useT } from '@/lib/i18n';
 import { clinicLink } from '@/lib/links';
 
@@ -238,7 +239,10 @@ export default function ClinicSettings() {
           <SectionTitle>{t('settings.subscription')}</SectionTitle>
           <Card>
             <AppText>
-              {t('settings.planStatus', { plan: sub.plan?.name ?? '', status: sub.status })}
+              {t('settings.planStatus', {
+                plan: sub.plan?.name ?? '',
+                status: t(`subStatus.${sub.status}` as MessageKey),
+              })}
             </AppText>
             {sub.status === 'trialing' && sub.trial_ends_at ? (
               <AppText color="textMuted">
@@ -247,6 +251,11 @@ export default function ClinicSettings() {
                 })}
               </AppText>
             ) : null}
+            <Button
+              label={t('billing.title')}
+              variant="secondary"
+              onPress={() => router.push('/billing')}
+            />
           </Card>
         </>
       ) : null}

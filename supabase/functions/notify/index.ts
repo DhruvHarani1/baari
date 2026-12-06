@@ -2,6 +2,7 @@
 // Runs every few seconds from pg_cron (see docs/runbooks/deploy.md). Push goes through Expo's push
 // service (FCM on Android); SMS/WhatsApp through MSG91 once its keys and DLT templates exist.
 // Never logs phone numbers or message bodies.
+import { serviceRpc as rpc } from '../_shared/db.ts';
 import { render, type OutboxItem } from '../_shared/render.ts';
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://app.baari.in';
@@ -12,25 +13,6 @@ const MSG91_TEMPLATES: Partial<Record<OutboxItem['template'], string | undefined
   walkin_link: Deno.env.get('MSG91_TEMPLATE_WALKIN_LINK'),
   your_turn: Deno.env.get('MSG91_TEMPLATE_YOUR_TURN'),
 };
-
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-
-/** Calls a database function with the service role (no client library: nothing to download). */
-async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      apikey: SERVICE_KEY,
-      authorization: `Bearer ${SERVICE_KEY}`,
-    },
-    body: JSON.stringify(args),
-  });
-  if (!res.ok) throw new Error(`${fn} failed: HTTP ${res.status}`);
-  const text = await res.text();
-  return (text ? JSON.parse(text) : null) as T;
-}
 
 type Outcome = { ok: true } | { ok: false; error: string };
 
