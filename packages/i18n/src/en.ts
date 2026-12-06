@@ -21,7 +21,6 @@ export const en = {
 
   'patient.home.title': 'My tokens',
   'patient.home.empty': 'No active tokens. Open your clinic to get one.',
-  'patient.home.scan': 'Scan clinic QR',
 
   'token.nowServing': 'Now serving',
   'token.yours': 'Your token',
@@ -62,7 +61,6 @@ export const en = {
   'common.offline': 'You are offline. Changes will be sent when you reconnect.',
   'common.notFound': 'This page does not exist.',
   'common.goHome': 'Go to home',
-  'common.demoData': 'Preview with sample data',
 
   'error.already_booked': 'This person already has a token in this queue.',
   'error.booking_not_open_yet': 'Booking has not opened yet for this session.',
@@ -396,6 +394,28 @@ export const en = {
   'subStatus.past_due': 'Payment pending',
   'subStatus.halted': 'Payment failed',
   'subStatus.cancelled': 'Cancelled',
+  'error.plan_feature_unavailable': 'This is part of the Clinic plan. Upgrade in Plan and billing.',
+  'display.locked': 'The TV display is part of the Clinic plan.',
+  'display.notFound': "This display link is not valid. Open it again from the clinic's settings.",
+  'display.noQueues': 'No OPD running right now.',
+  'display.announce': 'Token number {token}, please go to {doctor}.',
+  'display.fullscreen': 'Full screen',
+  'screens.title': 'TV display',
+  'screens.hint':
+    'Open this link on the waiting-room TV or a PC browser and press full screen. It shows token numbers only, never names.',
+  'screens.add': 'Add a TV screen',
+  'screens.voice': 'Announce numbers aloud',
+  'screens.lastSeen': 'Last on: {time}',
+  'screens.never': 'Not opened yet',
+  'screens.open': 'Open display',
+  'reports.title': 'Reports',
+  'reports.range7': 'Last 7 days',
+  'reports.range30': 'Last 30 days',
+  'reports.total': 'Total',
+  'reports.summary': '{tokens} tokens · {seen} seen · {noShows} no-shows · {cancelled} cancelled',
+  'reports.sources': '{walkins} walk-ins · {fromApp} from the app',
+  'reports.times': 'Average wait {wait} min · average consult {consult} min',
+  'reports.empty': 'No tokens in this period.',
 } as const;
 
 export type MessageKey = keyof typeof en;

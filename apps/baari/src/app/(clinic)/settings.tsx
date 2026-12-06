@@ -221,6 +221,20 @@ export default function ClinicSettings() {
       <AppText color="textMuted">{t('clinic.settings.patientLinkHint')}</AppText>
       <AppText selectable>{clinicLink(activeClinic.slug)}</AppText>
       <Button label={t('poster.open')} variant="secondary" onPress={() => router.push('/poster')} />
+      {isOwner ? (
+        <Button
+          label={t('screens.title')}
+          variant="secondary"
+          onPress={() => router.push('/screens')}
+        />
+      ) : null}
+      {isOwner || activeClinic.role === 'doctor' ? (
+        <Button
+          label={t('reports.title')}
+          variant="secondary"
+          onPress={() => router.push('/reports')}
+        />
+      ) : null}
 
       {clinic.data?.deskCode ? (
         <>

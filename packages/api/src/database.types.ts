@@ -1382,6 +1382,11 @@ export type Database = {
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       get_billing: { Args: { p_org: string }; Returns: Json };
       get_clinic_page: { Args: { p_slug: string }; Returns: Json };
+      get_clinic_report: {
+        Args: { p_clinic: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
+      get_display: { Args: { p_code: string }; Returns: Json };
       get_my_token: { Args: { p_token_id: string }; Returns: Json };
       get_my_tokens: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_visits: { Args: { p_limit?: number }; Returns: Json };

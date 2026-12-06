@@ -6,6 +6,8 @@ import type {
   AdminMetrics,
   AdminOrganization,
   BillingView,
+  DisplayView,
+  ReportRow,
   OrgStatus,
   CallNextResult,
   ClinicPage,
@@ -132,6 +134,16 @@ export function baariApi(client: BaariClient) {
     unregisterDevice: (pushToken: string) =>
       call<void, 'unregister_device'>(client, 'unregister_device', { p_push_token: pushToken }),
     deleteMyAccount: () => call<void, 'delete_my_account'>(client, 'delete_my_account', {}),
+
+    // TV display (public, by secret code) and reports
+    getDisplay: (code: string) =>
+      call<DisplayView | null, 'get_display'>(client, 'get_display', { p_code: code }),
+    getClinicReport: (clinicId: string, from: string, to: string) =>
+      call<ReportRow[], 'get_clinic_report'>(client, 'get_clinic_report', {
+        p_clinic: clinicId,
+        p_from: from,
+        p_to: to,
+      }),
 
     // Billing (owner)
     getBilling: (orgId: string) =>

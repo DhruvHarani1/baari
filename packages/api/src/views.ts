@@ -216,3 +216,37 @@ export interface AdminMetrics {
   active_clinics_7d: number;
   notifications_24h: Record<string, number> | null;
 }
+
+export interface DisplayPanel {
+  queue_id: string;
+  doctor_name: string;
+  session_name: string;
+  status: QueueStatus;
+  paused_message: string | null;
+  current_token_no: number | null;
+  version: number;
+  next: number[];
+}
+
+export interface DisplayView {
+  clinic_name: string;
+  locked: boolean;
+  screen_name?: string;
+  language?: 'en' | 'hi';
+  voice_enabled?: boolean;
+  panels?: DisplayPanel[];
+}
+
+export interface ReportRow {
+  date: string;
+  doctor_id: string;
+  doctor_name: string;
+  tokens: number;
+  seen: number;
+  no_shows: number;
+  cancelled: number;
+  walkins: number;
+  from_app: number;
+  avg_wait_minutes: number | null;
+  avg_consult_minutes: number | null;
+}

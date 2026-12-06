@@ -24,6 +24,7 @@ export const BACKEND_ERROR_CODES = [
   'organization_not_found',
   'organization_suspended',
   'person_not_found',
+  'plan_feature_unavailable',
   'queue_closed',
   'queue_full',
   'remote_booking_disabled',

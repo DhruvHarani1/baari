@@ -23,7 +23,6 @@ export const hi: Messages = {
 
   'patient.home.title': 'मेरे टोकन',
   'patient.home.empty': 'कोई चालू टोकन नहीं। टोकन लेने के लिए अपना क्लिनिक खोलें।',
-  'patient.home.scan': 'क्लिनिक QR स्कैन करें',
 
   'token.nowServing': 'अभी चल रहा है',
   'token.yours': 'आपका टोकन',
@@ -64,7 +63,6 @@ export const hi: Messages = {
   'common.offline': 'आप ऑफ़लाइन हैं। इंटरनेट आने पर बदलाव भेज दिए जाएँगे।',
   'common.notFound': 'यह पेज मौजूद नहीं है।',
   'common.goHome': 'होम पर जाएँ',
-  'common.demoData': 'नमूना डेटा के साथ झलक',
 
   'error.already_booked': 'इस व्यक्ति का इस कतार में पहले से टोकन है।',
   'error.booking_not_open_yet': 'इस सत्र की बुकिंग अभी शुरू नहीं हुई है।',
@@ -388,4 +386,26 @@ export const hi: Messages = {
   'subStatus.past_due': 'भुगतान बाकी',
   'subStatus.halted': 'भुगतान विफल',
   'subStatus.cancelled': 'रद्द',
+  'error.plan_feature_unavailable': 'यह क्लिनिक प्लान में मिलता है। प्लान और बिलिंग में अपग्रेड करें।',
+  'display.locked': 'TV डिस्प्ले क्लिनिक प्लान में मिलता है।',
+  'display.notFound': 'यह डिस्प्ले लिंक सही नहीं है। क्लिनिक की सेटिंग से दोबारा खोलें।',
+  'display.noQueues': 'अभी कोई OPD नहीं चल रही।',
+  'display.announce': 'टोकन नंबर {token}, कृपया {doctor} के पास जाएँ।',
+  'display.fullscreen': 'फ़ुल स्क्रीन',
+  'screens.title': 'TV डिस्प्ले',
+  'screens.hint':
+    'यह लिंक वेटिंग रूम के TV या PC ब्राउज़र में खोलें और फ़ुल स्क्रीन करें। इसमें सिर्फ़ टोकन नंबर दिखते हैं, नाम नहीं।',
+  'screens.add': 'TV स्क्रीन जोड़ें',
+  'screens.voice': 'नंबर बोलकर बताएँ',
+  'screens.lastSeen': 'आख़िरी बार चालू: {time}',
+  'screens.never': 'अभी तक नहीं खोला',
+  'screens.open': 'डिस्प्ले खोलें',
+  'reports.title': 'रिपोर्ट',
+  'reports.range7': 'पिछले 7 दिन',
+  'reports.range30': 'पिछले 30 दिन',
+  'reports.total': 'कुल',
+  'reports.summary': '{tokens} टोकन · {seen} देखे · {noShows} नहीं आए · {cancelled} रद्द',
+  'reports.sources': '{walkins} वॉक-इन · {fromApp} ऐप से',
+  'reports.times': 'औसत इंतज़ार {wait} मिनट · औसत जाँच {consult} मिनट',
+  'reports.empty': 'इस अवधि में कोई टोकन नहीं।',
 };

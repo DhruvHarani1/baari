@@ -20,7 +20,7 @@ select is(
 select is(
   (select count(*)::int from information_schema.routine_privileges
    where routine_schema = 'public' and grantee = 'anon'
-     and routine_name not in ('get_public_token_status', 'get_clinic_page')),
+     and routine_name not in ('get_public_token_status', 'get_clinic_page', 'get_display')),
   0, 'anon can call only the public tracking and clinic-page functions');
 
 select is(
