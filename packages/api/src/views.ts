@@ -67,3 +67,15 @@ export interface WalkinResult {
   public_code: string;
   queue: QueueState;
 }
+
+export interface OrgMembers {
+  members: {
+    membership_id: string;
+    profile_id: string;
+    role: MemberRole;
+    status: Database['public']['Enums']['membership_status'];
+    name: string | null;
+    phone: string | null;
+  }[];
+  invites: { invite_id: string; role: MemberRole; phone: string; expires_at: string }[];
+}

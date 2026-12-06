@@ -1292,6 +1292,7 @@ export type Database = {
         Returns: Json;
       };
       get_my_tokens: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_org_members: { Args: { p_org: string }; Returns: Json };
       get_public_token_status: { Args: { p_code: string }; Returns: Json };
       get_queue_snapshot: { Args: { p_queue_id: string }; Returns: Json };
       invite_member: {

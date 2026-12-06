@@ -1,35 +1,38 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { Redirect, router } from 'expo-router';
 import { normalizeIndianMobile } from '@baari/core';
-import {
-  AppText,
-  Button,
-  colors,
-  radius,
-  Screen,
-  spacing,
-  touchTarget,
-  typography,
-} from '@baari/ui';
+import { AppText, Banner, Button, Screen, spacing, TextField } from '@baari/ui';
 import { LanguageToggle } from '@/components/language-toggle';
-import { PreviewBanner } from '@/components/preview-banner';
+import { useAuth } from '@/lib/auth';
+import { useErrorText } from '@/lib/errors';
 import { useT } from '@/lib/i18n';
 
 export default function Login() {
   const t = useT();
+  const errorText = useErrorText();
+  const { session, sendOtp } = useAuth();
   const [phone, setPhone] = useState('');
+  const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const submit = () => {
+  if (session) return <Redirect href="/" />;
+
+  const submit = async () => {
     const e164 = normalizeIndianMobile(phone);
-    if (!e164) {
-      setError(t('auth.phone.invalid'));
-      return;
-    }
+    setInvalid(!e164);
+    if (!e164) return;
+    setBusy(true);
     setError(null);
-    // TODO(phase 2): supabase.auth.signInWithOtp({ phone: e164 }) and an OTP screen.
-    router.replace('/home');
+    try {
+      await sendOtp(e164);
+      router.push({ pathname: '/verify', params: { phone: e164 } });
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -42,34 +45,22 @@ export default function Login() {
           {t('app.tagline')}
         </AppText>
       </View>
-      <PreviewBanner />
-
       <AppText variant="label">{t('language.choose')}</AppText>
       <LanguageToggle />
-
-      <AppText variant="title">{t('auth.phone.title')}</AppText>
-      <View style={styles.phoneRow}>
-        <AppText variant="heading" style={styles.prefix}>
-          +91
-        </AppText>
-        <TextInput
-          value={phone}
-          onChangeText={setPhone}
-          onSubmitEditing={submit}
-          keyboardType="phone-pad"
-          autoComplete="tel"
-          textContentType="telephoneNumber"
-          maxLength={14}
-          placeholder="98765 43210"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel={t('auth.phone.title')}
-          style={styles.input}
-        />
-      </View>
-      <AppText color={error ? 'danger' : 'textMuted'} accessibilityLiveRegion="polite">
-        {error ?? t('auth.phone.hint')}
-      </AppText>
-      <Button label={t('auth.phone.continue')} onPress={submit} />
+      <TextField
+        label={t('auth.phone.title')}
+        value={phone}
+        onChangeText={setPhone}
+        onSubmitEditing={submit}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        maxLength={16}
+        placeholder="98765 43210"
+        hint={t('auth.phone.hint')}
+        error={invalid ? t('auth.phone.invalid') : null}
+      />
+      {error ? <Banner tone="danger">{error}</Banner> : null}
+      <Button label={t('auth.phone.continue')} onPress={submit} loading={busy} />
       <AppText variant="caption" color="textMuted">
         {t('auth.consent')}
       </AppText>
@@ -79,15 +70,4 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   brand: { alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.xs },
-  phoneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    minHeight: touchTarget + 8,
-    paddingHorizontal: spacing.md,
-  },
-  prefix: { marginRight: spacing.sm },
-  input: { flex: 1, ...typography.title, color: colors.text, paddingVertical: spacing.sm },
 });

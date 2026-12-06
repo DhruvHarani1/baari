@@ -27,7 +27,8 @@ select is((select status::text from public.tokens where id = tests.uuid('w3')), 
 select throws_ok($$ select count(*) from public.notification_outbox $$, '42501', null,
                  'staff cannot read the notification outbox');
 select tests.logout();
-select is((select count(*)::int from public.notification_outbox where template = 'walkin_link'), 1,
+select is((select count(*)::int from public.notification_outbox
+                where dedupe_key = 'token:' || tests.uuid('w3') || ':walkin_link'), 1,
           'a walk-in with a phone gets the tracking link');
 select tests.login_as(tests.uuid('recep'));
 select public.add_walkin(tests.uuid('c1_session'), 'Walk-in ' || i) from generate_series(4, 8) i;

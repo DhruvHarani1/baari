@@ -9,6 +9,7 @@ import type {
   TokenStatusView,
   WalkinResult,
   MemberRole,
+  OrgMembers,
 } from './views';
 
 type Fns = Database['public']['Functions'];
@@ -59,6 +60,8 @@ export function baariApi(client: BaariClient) {
         p_phone: phone,
         p_role: role,
       }),
+    getOrgMembers: (orgId: string) =>
+      call<OrgMembers, 'get_org_members'>(client, 'get_org_members', { p_org: orgId }),
     acceptMyInvites: () => call<number, 'accept_my_invites'>(client, 'accept_my_invites', {}),
     removeMember: (membershipId: string) =>
       call<void, 'remove_member'>(client, 'remove_member', { p_membership_id: membershipId }),

@@ -317,15 +317,19 @@
         "919999900001": "123456",
         "919999900002": "123456",
         "919999900003": "123456",
+        "919999900004": "123456",
+        "919999900005": "123456",
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // Local only: placeholder provider so phone login is enabled; the test_otp numbers above never
+      // send SMS. Production sends OTPs through MSG91 via the Send-SMS auth hook (docs/PLAN.md §7).
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
+        "enabled": true,
+        "account_sid": "local-placeholder",
+        "message_service_sid": "local-placeholder",
         // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)",
+        "auth_token": "local-placeholder",
       },
     },
 
