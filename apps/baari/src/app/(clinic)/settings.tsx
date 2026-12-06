@@ -21,6 +21,7 @@ import { api, supabase } from '@/lib/backend';
 import { useClinicDoctors } from '@/lib/clinic-data';
 import { useErrorText } from '@/lib/errors';
 import { useT } from '@/lib/i18n';
+import { clinicLink } from '@/lib/links';
 
 export default function ClinicSettings() {
   const t = useT();
@@ -214,6 +215,11 @@ export default function ClinicSettings() {
           </Card>
         </>
       ) : null}
+
+      <SectionTitle>{t('clinic.settings.patientLink')}</SectionTitle>
+      <AppText color="textMuted">{t('clinic.settings.patientLinkHint')}</AppText>
+      <AppText selectable>{clinicLink(activeClinic.slug)}</AppText>
+      <Button label={t('poster.open')} variant="secondary" onPress={() => router.push('/poster')} />
 
       {clinic.data?.deskCode ? (
         <>

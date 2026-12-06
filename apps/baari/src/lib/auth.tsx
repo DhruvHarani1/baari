@@ -11,6 +11,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toBaariError, type MemberRole, type Tables } from '@baari/api';
 import { api, configError, supabase } from './backend';
+import { unregisterPush } from './push';
 import { loadPrefs, savePrefs } from './prefs';
 
 export interface MembershipClinic {
@@ -128,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    await unregisterPush().catch(() => {});
     await supabase.auth.signOut();
     queryClient.clear();
   }, [queryClient]);

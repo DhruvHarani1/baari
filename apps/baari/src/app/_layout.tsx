@@ -42,6 +42,7 @@ function RootStack() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
       <Stack.Screen name="(clinic)" options={{ headerShown: false }} />
+      <Stack.Screen name="(patient)" options={{ headerShown: false }} />
       <Stack.Screen name="display/[code]" options={{ headerShown: false }} />
     </Stack>
   );

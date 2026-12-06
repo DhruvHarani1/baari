@@ -3,6 +3,8 @@ import type { Database } from './database.types';
 import { toBaariError } from './errors';
 import type {
   CallNextResult,
+  ClinicPage,
+  MyTokenView,
   OrgType,
   QueueSnapshot,
   QueueState,
@@ -84,7 +86,26 @@ export function baariApi(client: BaariClient) {
       call<number, 'check_in_at_clinic'>(client, 'check_in_at_clinic', { p_desk_code: deskCode }),
     cancelToken: (tokenId: string) =>
       call<TokenStatusView, 'cancel_token'>(client, 'cancel_token', { p_token_id: tokenId }),
-    getMyTokens: () => call<TokenStatusView[], 'get_my_tokens'>(client, 'get_my_tokens', {}),
+    getMyTokens: () => call<MyTokenView[], 'get_my_tokens'>(client, 'get_my_tokens', {}),
+    getMyToken: (tokenId: string) =>
+      call<MyTokenView | null, 'get_my_token'>(client, 'get_my_token', { p_token_id: tokenId }),
+    getMyVisits: (limit = 30) =>
+      call<MyTokenView[], 'get_my_visits'>(client, 'get_my_visits', { p_limit: limit }),
+    setTokenThresholds: (tokenId: string, thresholds: number[]) =>
+      call<MyTokenView, 'set_token_thresholds'>(client, 'set_token_thresholds', {
+        p_token_id: tokenId,
+        p_thresholds: thresholds,
+      }),
+    getClinicPage: (slug: string) =>
+      call<ClinicPage | null, 'get_clinic_page'>(client, 'get_clinic_page', { p_slug: slug }),
+    registerDevice: (platform: 'android' | 'ios' | 'web', pushToken: string) =>
+      call<void, 'register_device'>(client, 'register_device', {
+        p_platform: platform,
+        p_push_token: pushToken,
+      }),
+    unregisterDevice: (pushToken: string) =>
+      call<void, 'unregister_device'>(client, 'unregister_device', { p_push_token: pushToken }),
+    deleteMyAccount: () => call<void, 'delete_my_account'>(client, 'delete_my_account', {}),
     getPublicTokenStatus: (code: string) =>
       call<TokenStatusView | null, 'get_public_token_status'>(client, 'get_public_token_status', {
         p_code: code,

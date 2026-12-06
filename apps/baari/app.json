@@ -19,7 +19,31 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "in.baari.app"
+      "package": "in.baari.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "app.baari.in",
+              "pathPrefix": "/c/"
+            },
+            {
+              "scheme": "https",
+              "host": "app.baari.in",
+              "pathPrefix": "/t/"
+            },
+            {
+              "scheme": "https",
+              "host": "app.baari.in",
+              "pathPrefix": "/checkin/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "output": "single",
@@ -41,7 +65,14 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#0F766E",
+          "defaultChannel": "queue"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

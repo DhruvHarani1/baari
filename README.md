@@ -34,4 +34,4 @@ pnpm db:start     # local Supabase (Postgres, Auth, Realtime) in Docker
 
 Copy `.env.example` to `apps/baari/.env.local` and fill in the values printed by `pnpm db:start`.
 
-Current status: **Phase 1 done**: database, security rules and queue functions with 80 database tests (`pnpm db:test`, needs `pnpm db:start`). Local demo logins: +91 99999 00001 (doctor/owner), 00002 (receptionist), 00003 (patient), OTP 123456.
+Current status: **Phase 3 done**: clinic mode (registration, live queue desk, staff, QR poster) and patient mode (clinic page from QR, booking for family, live token screen, check-in, public `/t/{code}` link), plus the notification worker (`supabase/functions/notify`). 107 database tests (`pnpm db:test`, needs `pnpm db:start`). Local demo logins: +91 99999 00001 (doctor/owner), 00002 (receptionist), 00003 (patient), OTP 123456.

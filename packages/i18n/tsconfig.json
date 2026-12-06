@@ -1,4 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Tests also cover the notification worker's renderer (Deno code, imports end in .ts).
+    "allowImportingTsExtensions": true
+  },
   "include": ["src"]
 }

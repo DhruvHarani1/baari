@@ -501,4 +501,8 @@
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     },
   },
+  // Edge Functions. "notify" is called by pg_cron with a shared secret header, not a user JWT.
+  "functions": {
+    "notify": { "verify_jwt": false },
+  },
 }

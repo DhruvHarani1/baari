@@ -4,3 +4,4 @@ dist
 .turbo
 pnpm-lock.yaml
 supabase/.temp
+supabase/functions/_shared/messages.ts

@@ -1286,12 +1286,21 @@ export type Database = {
       cancel_token: { Args: { p_token_id: string }; Returns: Json };
       check_in: { Args: { p_token_id: string }; Returns: Json };
       check_in_at_clinic: { Args: { p_desk_code: string }; Returns: number };
+      claim_notifications: { Args: { p_limit?: number }; Returns: Json };
       close_queue: { Args: { p_queue_id: string }; Returns: Json };
+      complete_notification: {
+        Args: { p_error?: string; p_id: string; p_ok: boolean };
+        Returns: undefined;
+      };
       create_organization: {
         Args: { p_clinic?: Json; p_name: string; p_type?: Database['public']['Enums']['org_type'] };
         Returns: Json;
       };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      get_clinic_page: { Args: { p_slug: string }; Returns: Json };
+      get_my_token: { Args: { p_token_id: string }; Returns: Json };
       get_my_tokens: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_visits: { Args: { p_limit?: number }; Returns: Json };
       get_org_members: { Args: { p_org: string }; Returns: Json };
       get_public_token_status: { Args: { p_code: string }; Returns: Json };
       get_queue_snapshot: { Args: { p_queue_id: string }; Returns: Json };
@@ -1308,15 +1317,19 @@ export type Database = {
       pause_queue: { Args: { p_message?: string; p_queue_id: string }; Returns: Json };
       prioritize_token: { Args: { p_token_id: string }; Returns: Json };
       recall_token: { Args: { p_token_id: string }; Returns: Json };
+      register_device: { Args: { p_platform: string; p_push_token: string }; Returns: undefined };
       remove_member: { Args: { p_membership_id: string }; Returns: undefined };
+      remove_push_tokens: { Args: { p_tokens: string[] }; Returns: undefined };
       resume_queue: { Args: { p_queue_id: string }; Returns: Json };
       set_bookings_closed: { Args: { p_closed: boolean; p_queue_id: string }; Returns: Json };
       set_organization_status: {
         Args: { p_org: string; p_status: Database['public']['Enums']['org_status'] };
         Returns: undefined;
       };
+      set_token_thresholds: { Args: { p_thresholds: number[]; p_token_id: string }; Returns: Json };
       skip_token: { Args: { p_token_id: string }; Returns: Json };
       undo_last: { Args: { p_queue_id: string }; Returns: Json };
+      unregister_device: { Args: { p_push_token: string }; Returns: undefined };
     };
     Enums: {
       calling_mode: 'arrived_only' | 'strict';
