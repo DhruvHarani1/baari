@@ -68,3 +68,6 @@ jobs:
         run: |
           pnpm db:types
           git diff --exit-code packages/api/src/database.types.ts
+
+      - name: Edge Functions type-check (Deno)
+        run: pnpm check:functions

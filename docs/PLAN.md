@@ -4,7 +4,7 @@
 >
 > Tagline: **"Ghar baithe apni baari dekho."** (Watch your turn from home.)
 
-Status: **Plan v2: decisions agreed** (see [§15 Decisions](#15-decisions)). **Phases 0–3 done** (foundations, core queue backend, clinic mode, patient mode + tracking link); next is Phase 4 (billing + admin). Carried into Phase 5: Web Push for browsers (today: in-page alerts while the token page is open) and the PWA install prompt; both need the production domain.
+Status: **Plan v2: decisions agreed** (see [§15 Decisions](#15-decisions)). **Phases 0–5 built and tested locally** (core backend, clinic mode, patient mode, notifications, billing, admin, TV display, reports, deploy scripts, launch documents). Going live waits on the accounts in `docs/WHAT-I-NEED-FROM-YOU.md`; steps in `docs/runbooks/deploy.md`. Still to do after launch: Web Push for browsers (today: in-page alerts while the token page is open), privacy policy legal review, pilot with real clinics.
 
 **Platforms:** **Web + Android** from day one, both for patients and for clinics. Doctors and receptionists who do not want to install anything just open the website; iPhone users use the web version until an iOS app ships (the same codebase builds for iOS later).
 

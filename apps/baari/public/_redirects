@@ -1,0 +1,2 @@
+# Cloudflare Pages: single-page app, every path is served by index.html (docs/adr/0004).
+/*    /index.html   200

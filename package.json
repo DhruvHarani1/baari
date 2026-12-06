@@ -21,7 +21,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local --schema public > packages/api/src/database.types.ts && prettier --write packages/api/src/database.types.ts",
-    "gen:notify-messages": "UPDATE_NOTIFY_MESSAGES=1 pnpm --filter @baari/i18n exec vitest run notify-export"
+    "gen:notify-messages": "UPDATE_NOTIFY_MESSAGES=1 pnpm --filter @baari/i18n exec vitest run notify-export",
+    "check:functions": "npx -y deno@2 check supabase/functions/*/index.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

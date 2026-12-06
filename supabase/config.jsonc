@@ -507,5 +507,7 @@
     "notify": { "verify_jwt": false },
     // Razorpay signs its webhooks with a shared secret instead of a JWT.
     "razorpay-webhook": { "verify_jwt": false },
+    // Supabase Auth calls this with a signed Standard Webhook (production OTP delivery via MSG91).
+    "send-sms-hook": { "verify_jwt": false },
   },
 }

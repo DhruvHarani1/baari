@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Baari: live clinic token queue</title>
+    <meta
+      name="description"
+      content="Patients take a clinic token from home and see live when their turn is near. Clinics call the next patient with one button. 30 days free."
+    />
+    <meta name="theme-color" content="#0F766E" />
+    <link rel="icon" href="/favicon.png" />
+    <style>
+      :root {
+        --teal: #0f766e;
+        --teal-dark: #115e59;
+        --soft: #ccfbf1;
+        --text: #0f172a;
+        --muted: #475569;
+        --surface: #f4f7f7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Noto Sans',
+          'Noto Sans Devanagari',
+          sans-serif;
+        color: var(--text);
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 0;
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 24px;
+        color: var(--teal);
+        text-decoration: none;
+      }
+      .btn {
+        display: inline-block;
+        background: var(--teal);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 700;
+        padding: 14px 22px;
+        border-radius: 12px;
+        min-height: 48px;
+      }
+      .btn.secondary {
+        background: #fff;
+        color: var(--teal);
+        border: 2px solid var(--teal);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 40px;
+        align-items: center;
+        padding: 40px 0 60px;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+        line-height: 1.1;
+        margin: 0 0 16px;
+      }
+      .lead {
+        font-size: 20px;
+        color: var(--muted);
+        margin: 0 0 28px;
+      }
+      .cta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .phone {
+        background: var(--teal);
+        color: #fff;
+        border-radius: 28px;
+        padding: 28px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(15, 118, 110, 0.25);
+      }
+      .phone .now {
+        font-size: 120px;
+        font-weight: 800;
+        line-height: 1;
+        margin: 8px 0;
+      }
+      .stats {
+        display: flex;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .stat {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .stat b {
+        display: block;
+        font-size: 34px;
+      }
+      section {
+        padding: 48px 0;
+      }
+      section.alt {
+        background: var(--surface);
+      }
+      h2 {
+        font-size: 32px;
+        margin: 0 0 24px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 22px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+      }
+      .price {
+        font-size: 34px;
+        font-weight: 800;
+        color: var(--teal);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      footer {
+        padding: 32px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 760px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="logo" href="/">Baari</a>
+        <a class="btn secondary" href="https://app.baari.in/login">Sign in</a>
+      </header>
+
+      <div class="hero">
+        <div>
+          <h1>Your turn, live.<br />No more waiting-room crowds.</h1>
+          <p class="lead">
+            Patients take their clinic token from home and see exactly when their turn is near. Your
+            receptionist calls the next patient with one button.
+          </p>
+          <p class="lead" lang="hi">घर बैठे टोकन लें, बारी आने पर क्लिनिक पहुँचें।</p>
+          <div class="cta">
+            <a class="btn" href="https://app.baari.in/register-clinic">Start 30-day free trial</a>
+            <a class="btn secondary" href="https://app.baari.in/c/sharma-demo">See a demo clinic</a>
+          </div>
+        </div>
+        <div class="phone" aria-label="Example of the patient's live token screen">
+          <div>Sharma Clinic · Evening OPD</div>
+          <div style="margin-top: 12px">NOW SERVING</div>
+          <div class="now">15</div>
+          <div class="stats">
+            <div class="stat">Your token<b>20</b></div>
+            <div class="stat">People ahead<b>4</b></div>
+          </div>
+          <p style="margin: 16px 0 0; font-weight: 700">About 25–35 min</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="alt">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>1. Scan the clinic QR</h3>
+            <p class="muted">
+              Or open the clinic's link on WhatsApp. No app install needed; Android app available.
+            </p>
+          </div>
+          <div class="card">
+            <h3>2. Take a token</h3>
+            <p class="muted">
+              For yourself, your parents or children. See who is being served and how many are
+              ahead.
+            </p>
+          </div>
+          <div class="card">
+            <h3>3. Come when it's time</h3>
+            <p class="muted">
+              Alerts at 5, 3 and 1 people left, and when it's your turn. Tap "I've arrived" at the
+              clinic.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Built for busy clinics</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>One big NEXT button</h3>
+            <p class="muted">On a phone or the desk computer. Undo a mistake within a minute.</p>
+          </div>
+          <div class="card">
+            <h3>Walk-ins welcome</h3>
+            <p class="muted">
+              Add patients without a phone; others get a live tracking link by SMS.
+            </p>
+          </div>
+          <div class="card">
+            <h3>No-shows handled</h3>
+            <p class="muted">
+              Only patients who have arrived are called. Skip and recall in one tap.
+            </p>
+          </div>
+          <div class="card">
+            <h3>TV display &amp; reports</h3>
+            <p class="muted">
+              Waiting-room screen with spoken announcements; daily patient and wait-time reports.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Hindi and English</h3>
+            <p class="muted">For patients and staff. More languages coming.</p>
+          </div>
+          <div class="card">
+            <h3>Privacy first</h3>
+            <p class="muted">
+              No medical records. Shared screens and links show token numbers only.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="wrap">
+        <h2>Simple pricing</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Starter</h3>
+            <div class="price">₹499<span class="muted" style="font-size: 16px">/month</span></div>
+            <p class="muted">
+              1 doctor · 2 staff logins · unlimited tokens · QR poster · 100 SMS a month
+            </p>
+          </div>
+          <div class="card">
+            <h3>Clinic</h3>
+            <div class="price">₹999<span class="muted" style="font-size: 16px">/month</span></div>
+            <p class="muted">3 doctors · 5 staff logins · TV display · reports · 500 SMS a month</p>
+          </div>
+          <div class="card">
+            <h3>Hospital</h3>
+            <div class="price">Custom</div>
+            <p class="muted">Many doctors and departments, branding, priority support.</p>
+          </div>
+        </div>
+        <p class="muted">
+          30 days free on the Clinic plan. Yearly plans get 2 months free. Prices exclude 18% GST.
+          Patients always use Baari free.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">© Baari · Contact: support@baari.in</div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,116 @@
+# Deploying Baari
+
+How Baari goes live. Claude runs most of this once the founder has connected the accounts listed in
+[WHAT-I-NEED-FROM-YOU.md](../WHAT-I-NEED-FROM-YOU.md) (tokens are given through the secure form, never
+pasted into chat). Steps marked **(founder)** need a person in a dashboard.
+
+Environments: **baari-dev** (testing, Razorpay test mode) and **baari-prod** (real clinics). Same steps,
+run once per project.
+
+---
+
+## 1. Supabase project (Mumbai)
+
+1. Create the project with the Management API (`POST /v1/projects`, region `ap-south-1`, plan as
+   agreed). Note the project ref.
+2. Deploy database and functions:
+
+   ```bash
+   SUPABASE_ACCESS_TOKEN=… SUPABASE_YES=1 ./scripts/deploy-supabase.sh <ref>
+   ```
+
+   This applies `supabase/migrations/` only. `seed.sql` (demo logins) is never pushed, and neither is
+   `supabase/config.jsonc` (it contains local test OTP numbers).
+
+3. Auth settings (Management API `PATCH /v1/projects/<ref>/config/auth`):
+   - Email sign-in off; phone sign-in on; SMS confirmations on; OTP length 6, expiry 300 s.
+   - `site_url` = `https://app.baari.in`; additional redirect URLs: `baari://`.
+   - Rate limits: OTP 30/hour per project to start; raise after launch.
+   - **No** test OTP numbers in production. The dev project may keep `+91 99999 000xx` test numbers
+     for store reviewers (Play Console asks for a demo login).
+4. Send-SMS hook: Authentication → Hooks → Send SMS → HTTPS →
+   `https://<ref>.supabase.co/functions/v1/send-sms-hook`. Supabase shows a secret: store it as the
+   `SEND_SMS_HOOK_SECRET` function secret. Until MSG91 DLT is approved, the dev project can use
+   Supabase's built-in test numbers only.
+5. Edge Function secrets (Dashboard → Edge Functions → Secrets, or `supabase secrets set`):
+
+   | Secret                                                   | Who sets it                      | Value                                                        |
+   | -------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------ |
+   | `APP_URL`                                                | Claude                           | `https://app.baari.in` (dev: the Pages preview URL)          |
+   | `NOTIFY_CRON_SECRET`                                     | Claude (random, never shown)     | 32 random bytes, also stored in Vault (step 6)               |
+   | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                 | **(founder)**                    | Razorpay → Settings → API keys                               |
+   | `RAZORPAY_WEBHOOK_SECRET`                                | **(founder)**                    | the secret typed when creating the webhook (section 4)       |
+   | `RAZORPAY_PLANS`                                         | Claude                           | JSON printed by `scripts/razorpay-create-plans.mjs`          |
+   | `MSG91_AUTH_KEY`                                         | **(founder)**                    | MSG91 → API keys                                             |
+   | `MSG91_OTP_TEMPLATE_ID`                                  | **(founder)**                    | DLT-approved OTP template id                                 |
+   | `MSG91_TEMPLATE_WALKIN_LINK`, `MSG91_TEMPLATE_YOUR_TURN` | **(founder)**                    | DLT-approved template ids (texts in `packages/i18n` `sms.*`) |
+   | `SEND_SMS_HOOK_SECRET`                                   | **(founder)** copies from step 4 | `v1,whsec_…`                                                 |
+   | `EXPO_ACCESS_TOKEN` (optional)                           | **(founder)**                    | only if "enhanced push security" is turned on in Expo        |
+
+6. Notification worker schedule: Vault → add `project_url` and `notify_cron_secret`, then run
+   [`supabase/cron/schedule-notify.sql`](../../supabase/cron/schedule-notify.sql) in the SQL editor.
+   Check: `select * from cron.job_run_details order by start_time desc limit 5;`.
+7. Make the founder a platform admin (after they sign in once):
+   `update profiles set is_platform_admin = true where phone = '+91XXXXXXXXXX';`
+8. Backups: Pro plan daily backups; turn on PITR when revenue allows (PLAN §8.5).
+
+## 2. Web app (Cloudflare Pages)
+
+1. Create the Pages project `baari` (direct upload) once: `npx wrangler pages project create baari`.
+2. Build and upload:
+
+   ```bash
+   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… \
+   EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co \
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable key> \
+   EXPO_PUBLIC_APP_URL=https://app.baari.in \
+   ./scripts/deploy-web.sh production
+   ```
+
+   The script refuses secret keys. `public/_redirects` makes every path load the app;
+   `public/_headers` adds security headers.
+
+3. Custom domain: Pages → baari → Custom domains → `app.baari.in` (DNS record is created
+   automatically when the zone is on Cloudflare).
+4. Android App Links: host `https://app.baari.in/.well-known/assetlinks.json` with the Play signing
+   certificate SHA-256 (Play Console → App integrity) so QR links open the app when installed.
+
+## 3. Android app (EAS)
+
+1. `npx eas-cli init` (creates the Expo project and writes `extra.eas.projectId` into `app.json`;
+   push notifications start working once this exists).
+2. Environment variables in Expo (`eas env:create`): `EXPO_PUBLIC_SUPABASE_URL`,
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_APP_URL` for `preview` and `production`.
+3. Push: upload the Firebase service-account key for FCM v1 in Expo → Credentials **(founder)**.
+4. Builds: `eas build -p android --profile preview` (APK for testers),
+   `eas build -p android --profile production` (AAB for Play).
+5. First Play upload is manual **(founder)**; later ones: `eas submit -p android --profile production`
+   (internal track, draft).
+
+## 4. Razorpay
+
+1. Test mode first. Claude runs `node scripts/razorpay-create-plans.mjs` and stores the printed JSON
+   as `RAZORPAY_PLANS`.
+2. Webhook **(founder)**: Razorpay → Settings → Webhooks → Add:
+   URL `https://<ref>.supabase.co/functions/v1/razorpay-webhook`, a strong secret (also saved as
+   `RAZORPAY_WEBHOOK_SECRET`), events `subscription.activated`, `subscription.charged`,
+   `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`,
+   `subscription.resumed`.
+3. Test: subscribe from the app's Plan and billing screen with a test UPI/card; the clinic should show
+   "Paid" within a minute and a payment with an invoice number should appear.
+4. Live mode after KYC: repeat 1–3 with live keys on baari-prod.
+
+## 5. After each deploy (smoke test, 10 minutes)
+
+- Sign in with a real phone (OTP arrives), register a test clinic, approve it in `/admin`.
+- Add a doctor and timing, open the queue, add a walk-in with your phone: the tracking SMS arrives.
+- On a second phone open the clinic QR, book, tap "I've arrived", press NEXT on the desk: the patient
+  gets the push / sees "your turn"; the TV display (`/display/<code>`) updates.
+- `/admin` shows the tokens; notifications show as sent.
+
+## Rollback
+
+- Web: Cloudflare Pages → Deployments → pick the previous one → "Rollback".
+- Functions: redeploy the previous git commit's function.
+- Database: migrations are forward-only. Write a new migration that reverts; for data loss use
+  backups / PITR.
