@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(23);
 
 select tests.set('owner', tests.create_user('+919800000401')::text);
 select tests.set('doc', tests.create_user('+919800000402')::text);
@@ -30,6 +30,9 @@ select throws_ok(format($$select public.save_appointment(%L, jsonb_build_object(
 select lives_ok(format($$select public.save_appointment(%L, jsonb_build_object('patient_id', %L, 'doctor_id', %L,
   'starts_at', (date_trunc('day', now()) + interval '1 day 10 hours 15 minutes')::text))$$,
   tests.get('s_clinic'), tests.get('pt'), tests.get('s_doctor')), 'the next slot is free');
+select throws_ok(format($$select public.save_appointment(%L, jsonb_build_object('patient_id', %L,
+  'starts_at', (date_trunc('day', now()) + interval '1 day 10 hours')::text))$$,
+  tests.get('s_clinic'), tests.get('pt')), 'P0001', 'slot_taken', 'the same patient cannot be booked twice at once');
 select is(jsonb_array_length(public.list_appointments(tests.uuid('s_clinic'), (current_date + 1))), 2,
           'list shows the day''s appointments');
 select is(public.list_appointments(tests.uuid('s_clinic'), (current_date + 1)) -> 0 -> 'patient' ->> 'full_name',

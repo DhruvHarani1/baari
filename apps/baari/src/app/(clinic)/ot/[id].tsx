@@ -78,8 +78,12 @@ export default function SurgeryDetail() {
         />
         <Field label={t('ot.assistants')} value={s.assistants} />
         {s.admission_no ? <Field label={t('ipd.title')} value={s.admission_no} /> : null}
-        {s.started_at ? <Field label={t('ot.start')} value={fmtDateTime(s.started_at)} /> : null}
-        {s.ended_at ? <Field label={t('ot.complete')} value={fmtDateTime(s.ended_at)} /> : null}
+        {s.started_at ? (
+          <Field label={t('ot.status.in_progress')} value={fmtDateTime(s.started_at)} />
+        ) : null}
+        {s.ended_at ? (
+          <Field label={t('ot.status.completed')} value={fmtDateTime(s.ended_at)} />
+        ) : null}
         {s.pre_op_notes ? <Field label={t('ot.preOp')} value={s.pre_op_notes} /> : null}
         {s.operative_notes ? <Field label={t('ot.operative')} value={s.operative_notes} /> : null}
         {s.cancel_reason ? <Field label={t('ot.cancel')} value={s.cancel_reason} /> : null}
@@ -95,7 +99,8 @@ export default function SurgeryDetail() {
         {can('ipd') &&
         (s.status === 'in_progress' || (s.status === 'completed' && can('clinical.write'))) ? (
           <Button
-            label={t('ot.complete')}
+            variant={s.status === 'completed' ? 'secondary' : 'primary'}
+            label={s.status === 'completed' ? t('ot.operative') : t('ot.complete')}
             onPress={() => {
               setText(s.operative_notes ?? '');
               setSheet('complete');

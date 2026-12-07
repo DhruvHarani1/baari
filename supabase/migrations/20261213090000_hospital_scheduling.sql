@@ -44,7 +44,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   where a.id = p_id;
 $$;
 
--- Book or reschedule. data: id?, patient_id, doctor_id, starts_at, duration_minutes, reason, notes.
+-- Book or reschedule; refuses overlaps for the same doctor or the same patient. data: id?, patient_id, doctor_id, starts_at, duration_minutes, reason, notes.
 create function public.save_appointment(p_clinic uuid, p_data jsonb) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
@@ -78,9 +78,10 @@ begin
                     and deleted_at is null) then
     perform private.fail('not_found');
   end if;
-  if v_doctor is not null and exists (
+  if exists (
     select 1 from appointments a
-    where a.doctor_id = v_doctor and a.id is distinct from v_id
+    where (a.patient_id = v_patient or (v_doctor is not null and a.doctor_id = v_doctor))
+      and a.id is distinct from v_id
       and a.status in ('booked', 'arrived', 'in_consultation')
       and tstzrange(a.starts_at, a.starts_at + make_interval(mins => a.duration_minutes))
           && tstzrange(v_start, v_start + make_interval(mins => v_minutes))) then

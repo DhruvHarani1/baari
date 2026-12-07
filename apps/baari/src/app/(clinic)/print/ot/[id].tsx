@@ -37,7 +37,10 @@ export default function PrintOtNote() {
             [t('ot.start'), fmtDateTime(s.started_at ?? s.scheduled_at)],
             [t('ot.complete'), fmtDateTime(s.ended_at)],
             [t('ot.surgeon'), s.surgeon_name],
-            [t('ot.anaesthesia'), [s.anaesthesia, s.anaesthetist].filter(Boolean).join(' · ')],
+            [
+              t('ot.anaesthesia').replace(/ \(.*\)/, ''),
+              [s.anaesthesia, s.anaesthetist].filter(Boolean).join(' · '),
+            ],
             [t('ot.assistants'), s.assistants],
           ]}
         />
