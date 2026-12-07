@@ -197,7 +197,7 @@ export default function HospitalHome() {
       ) : null}
 
       <SectionTitle>{t('hms.modules')}</SectionTitle>
-      <Grid min={260}>
+      <Grid min={260} phoneCols={1}>
         {modulesFor(role).map((m) => (
           <Tile
             key={m}

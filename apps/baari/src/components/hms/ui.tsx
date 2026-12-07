@@ -7,10 +7,22 @@ export function Row({ children, gap = spacing.sm }: { children: ReactNode; gap?:
   return <View style={[styles.row, { gap }]}>{children}</View>;
 }
 
-/** Grid of equal cells: 1 column on phones, more on wide screens. */
-export function Grid({ children, min = 220 }: { children: ReactNode; min?: number }) {
+/** Grid of equal cells: two columns on phones, more on wide screens. */
+export function Grid({
+  children,
+  min = 220,
+  phoneCols = 2,
+}: {
+  children: ReactNode;
+  min?: number;
+  /** Columns on narrow phones (number cards fit two per row). */
+  phoneCols?: number;
+}) {
   const { width } = useWindowDimensions();
-  const cols = Math.max(1, Math.min(4, Math.floor(Math.min(width, 1200) / min)));
+  const cols = Math.max(
+    width < 700 ? phoneCols : 1,
+    Math.min(4, Math.floor(Math.min(width, 1200) / min)),
+  );
   const items = Array.isArray(children) ? children.flat().filter(Boolean) : [children];
   return (
     <View style={styles.grid}>
