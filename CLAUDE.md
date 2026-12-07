@@ -15,7 +15,8 @@ relevant section before building a feature. Architecture decisions are in `docs/
   directly. Every table has Row-Level Security; every RLS policy and queue function gets a pgTAP test.
 - **Never commit secrets.** Only public `EXPO_PUBLIC_*` values may reach the app; the Supabase service-role key,
   Razorpay and SMS keys live only in server-side secrets.
-- **Privacy:** collect the minimum; never log full phone numbers (use `maskPhone`); no medical data in MVP.
+- **Privacy:** collect the minimum; never log full phone numbers (use `maskPhone`); medical data only in the
+  hospital modules, behind `private.can` permissions (docs/adr/0006); platform admins never see it.
 - **Patient and clinic code stay separate** (`(patient)` vs `(clinic)` route groups) so the app can be split later.
 - Database changes only through new files in `supabase/migrations/`; never edit an applied migration.
 

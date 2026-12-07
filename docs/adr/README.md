@@ -10,3 +10,4 @@ for each new decision; to change a decision, add a new record that supersedes th
 | [0003](0003-pnpm-turborepo-monorepo.md)          | pnpm + Turborepo monorepo with shared packages                                | Accepted |
 | [0004](0004-web-spa-output-first.md)             | Ship the web app as a single-page app first                                   | Accepted |
 | [0005](0005-email-login-and-manual-upi-first.md) | Launch with email sign-in and manual UPI payments (phone OTP, Razorpay later) | Accepted |
+| [0006](0006-hospital-edition-clinical-data.md)   | Hospital edition: staff roles, permissions and clinical data                  | Accepted |

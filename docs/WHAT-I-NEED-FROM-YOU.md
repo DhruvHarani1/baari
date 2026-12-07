@@ -169,12 +169,32 @@ it daily: <https://supabase.com/dashboard/org/ddnkotvazzpludjoqxim/billing> → 
 
 ---
 
-## Hospital edition (being built now)
+## Hospital edition (built, keeps growing)
 
-Baari is growing from a token queue into a full hospital management system (patients, OPD, prescriptions, lab,
-pharmacy, beds and admissions, hospital billing, dashboards). I build it continuously on the branch; **nothing is needed
-from you** for it, except merging (1.0) when you want it live. Try it on the preview link first. Before you show it to
-a hospital, tell me their name and logo if you want the demo to use them.
+Baari is now a hospital management system as well as a token queue. Built and tested:
+
+- **Home dashboard** with today's numbers (OPD, in-patients, beds, lab, pharmacy alerts, money) and a 7-day chart.
+- **Patients**: registration with a hospital number (UHID), search, allergies warning, full history.
+- **Consultations**: notes, diagnosis, vitals, prescriptions, printable prescription; start one from a queue token.
+- **Billing**: price list, bills with discount and GST, cash/UPI/card payments, refunds, printable receipts,
+  collections report.
+- **Pharmacy**: medicines, stock by batch and expiry, low-stock and expiry alerts, selling from prescriptions.
+- **Laboratory**: test catalogue with normal ranges, orders, sample collection, results with High/Low flags,
+  printable reports.
+- **In-patients**: bed board, admission with advance, notes, vitals, bed transfer, charges, discharge with
+  automatic room charges, printable discharge summary.
+- **Hospital setup**: wards and beds, price list, one-click starter data for demos; staff roles (admin, nurse,
+  pharmacist, lab technician, accountant) invited and changed in Clinic settings.
+
+**To try it:** open the preview link, sign in, go to **Hospital setup → Modules → Load starter data**, then register a
+patient and follow the quick actions on Home.
+
+**What I need from you for it:**
+
+- Merge (1.0) when you want it on the main website. I then apply the database changes to production.
+- Before a real hospital stores patient data: update the privacy policy and your agreement with them to say Baari
+  stores health records for the hospital (India's DPDP Act). I can draft both; tell me the legal name you will use.
+- Optional: a hospital name and logo for a nicer demo.
 
 ## What I do on my own (no action from you)
 
