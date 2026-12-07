@@ -47,9 +47,17 @@ describe('can', () => {
 
 describe('modulesFor', () => {
   it('shows each role its work', () => {
-    expect(modulesFor('pharmacist')).toEqual(['patients', 'pharmacy']);
-    expect(modulesFor('lab_technician')).toEqual(['patients', 'lab']);
-    expect(modulesFor('receptionist')).toEqual(['queue', 'patients', 'ipd', 'billing']);
+    expect(modulesFor('pharmacist')).toEqual(['patients', 'pharmacy', 'roster']);
+    expect(modulesFor('lab_technician')).toEqual(['patients', 'lab', 'roster']);
+    expect(modulesFor('receptionist')).toEqual([
+      'queue',
+      'appointments',
+      'patients',
+      'ipd',
+      'ot',
+      'billing',
+      'roster',
+    ]);
     expect(modulesFor('owner')).toContain('setup');
   });
 

@@ -63,20 +63,25 @@ export function can(role: string | null | undefined, permission: Permission): bo
 /** Hospital modules shown in the app, and the permission that opens each one. */
 export const MODULES = [
   { key: 'queue', permission: null },
+  { key: 'appointments', permission: 'patients.read' },
   { key: 'patients', permission: 'patients.read' },
   { key: 'opd', permission: 'clinical.read' },
   { key: 'ipd', permission: 'ipd' },
+  { key: 'ot', permission: 'ipd' },
   { key: 'billing', permission: 'billing' },
   { key: 'pharmacy', permission: 'pharmacy' },
   { key: 'lab', permission: 'lab' },
   { key: 'reports', permission: 'reports' },
+  { key: 'roster', permission: null },
   { key: 'setup', permission: 'setup' },
 ] as const satisfies readonly { key: string; permission: Permission | null }[];
 export type ModuleKey = (typeof MODULES)[number]['key'];
 
 export function modulesFor(role: string | null | undefined): ModuleKey[] {
   return MODULES.filter((m) => {
-    if (m.key === 'queue') return can(role, 'patients.write') || can(role, 'clinical.read');
+    if (m.key === 'queue' || m.key === 'appointments') {
+      return can(role, 'patients.write') || can(role, 'clinical.read');
+    }
     if (m.key === 'lab') return can(role, 'lab') || can(role, 'clinical.read');
     return m.permission ? can(role, m.permission) : true;
   }).map((m) => m.key);

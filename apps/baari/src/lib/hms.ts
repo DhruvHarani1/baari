@@ -89,3 +89,28 @@ export function useAgeSex() {
 /** Badge colour for a lab order status. */
 export const labTone = (s: string): 'success' | 'neutral' | 'warning' | 'danger' =>
   s === 'completed' ? 'success' : s === 'cancelled' ? 'neutral' : 'warning';
+
+/** ISO timestamp → "4:05 pm" (India time). */
+export const fmtTime = (iso: string | null | undefined) =>
+  iso
+    ? new Date(iso).toLocaleTimeString('en-IN', {
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: 'Asia/Kolkata',
+      })
+    : '';
+
+/** "2027-01-06" + "09:30" → ISO timestamp in India time, or null when either is malformed. */
+export function istTimestamp(date: string, time: string): string | null {
+  const t = time.trim().replace('.', ':');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date.trim()) || !/^\d{1,2}:\d{2}$/.test(t)) return null;
+  const [h, m] = t.split(':').map(Number) as [number, number];
+  if (h > 23 || m > 59) return null;
+  return `${date.trim()}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+05:30`;
+}
+
+/** ISO timestamp → { date: "2027-01-06", time: "09:30" } in India time. */
+export function istParts(iso: string): { date: string; time: string } {
+  const d = new Date(new Date(iso).getTime() + 330 * 60_000).toISOString();
+  return { date: d.slice(0, 10), time: d.slice(11, 16) };
+}

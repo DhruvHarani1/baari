@@ -136,6 +136,107 @@ export type Database = {
           },
         ];
       };
+      appointments: {
+        Row: {
+          appointment_no: string;
+          cancel_reason: string | null;
+          clinic_id: string;
+          created_at: string;
+          created_by: string | null;
+          doctor_id: string | null;
+          duration_minutes: number;
+          encounter_id: string | null;
+          id: string;
+          notes: string | null;
+          organization_id: string;
+          patient_id: string;
+          reason: string | null;
+          starts_at: string;
+          status: Database['public']['Enums']['appointment_status'];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          appointment_no: string;
+          cancel_reason?: string | null;
+          clinic_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          doctor_id?: string | null;
+          duration_minutes?: number;
+          encounter_id?: string | null;
+          id?: string;
+          notes?: string | null;
+          organization_id: string;
+          patient_id: string;
+          reason?: string | null;
+          starts_at: string;
+          status?: Database['public']['Enums']['appointment_status'];
+          updated_at?: string;
+        };
+        Update: {
+          appointment_no?: string;
+          cancel_reason?: string | null;
+          clinic_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          doctor_id?: string | null;
+          duration_minutes?: number;
+          encounter_id?: string | null;
+          id?: string;
+          notes?: string | null;
+          organization_id?: string;
+          patient_id?: string;
+          reason?: string | null;
+          starts_at?: string;
+          status?: Database['public']['Enums']['appointment_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'appointments_clinic_id_fkey';
+            columns: ['clinic_id'];
+            isOneToOne: false;
+            referencedRelation: 'clinics';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'appointments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'appointments_doctor_id_fkey';
+            columns: ['doctor_id'];
+            isOneToOne: false;
+            referencedRelation: 'doctors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'appointments_encounter_id_fkey';
+            columns: ['encounter_id'];
+            isOneToOne: false;
+            referencedRelation: 'encounters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'appointments_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'appointments_patient_id_fkey';
+            columns: ['patient_id'];
+            isOneToOne: false;
+            referencedRelation: 'patients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -481,9 +582,15 @@ export type Database = {
       bills: {
         Row: {
           admission_id: string | null;
+          approved_paise: number | null;
           bill_no: string;
           cancel_reason: string | null;
           cancelled_at: string | null;
+          claim_amount_paise: number | null;
+          claim_no: string | null;
+          claim_notes: string | null;
+          claim_status: Database['public']['Enums']['claim_status'] | null;
+          claim_updated_at: string | null;
           clinic_id: string;
           created_at: string;
           created_by: string | null;
@@ -494,22 +601,31 @@ export type Database = {
           finalized_at: string | null;
           finalized_by: string | null;
           id: string;
+          insurer: string | null;
           notes: string | null;
           organization_id: string;
           paid_paise: number;
           patient_id: string | null;
+          policy_no: string | null;
           status: Database['public']['Enums']['bill_status'];
           subtotal_paise: number;
           tax_paise: number;
           total_paise: number;
+          tpa: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           admission_id?: string | null;
+          approved_paise?: number | null;
           bill_no: string;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
+          claim_amount_paise?: number | null;
+          claim_no?: string | null;
+          claim_notes?: string | null;
+          claim_status?: Database['public']['Enums']['claim_status'] | null;
+          claim_updated_at?: string | null;
           clinic_id: string;
           created_at?: string;
           created_by?: string | null;
@@ -520,21 +636,30 @@ export type Database = {
           finalized_at?: string | null;
           finalized_by?: string | null;
           id?: string;
+          insurer?: string | null;
           notes?: string | null;
           organization_id: string;
           paid_paise?: number;
           patient_id?: string | null;
+          policy_no?: string | null;
           status?: Database['public']['Enums']['bill_status'];
           subtotal_paise?: number;
           tax_paise?: number;
           total_paise?: number;
+          tpa?: string | null;
           updated_at?: string;
         };
         Update: {
           admission_id?: string | null;
+          approved_paise?: number | null;
           bill_no?: string;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
+          claim_amount_paise?: number | null;
+          claim_no?: string | null;
+          claim_notes?: string | null;
+          claim_status?: Database['public']['Enums']['claim_status'] | null;
+          claim_updated_at?: string | null;
           clinic_id?: string;
           created_at?: string;
           created_by?: string | null;
@@ -545,14 +670,17 @@ export type Database = {
           finalized_at?: string | null;
           finalized_by?: string | null;
           id?: string;
+          insurer?: string | null;
           notes?: string | null;
           organization_id?: string;
           paid_paise?: number;
           patient_id?: string | null;
+          policy_no?: string | null;
           status?: Database['public']['Enums']['bill_status'];
           subtotal_paise?: number;
           tax_paise?: number;
           total_paise?: number;
+          tpa?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -1883,6 +2011,49 @@ export type Database = {
           },
         ];
       };
+      operation_theatres: {
+        Row: {
+          clinic_id: string;
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          organization_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          clinic_id: string;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          organization_id: string;
+        };
+        Update: {
+          clinic_id?: string;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          organization_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'operation_theatres_clinic_id_fkey';
+            columns: ['clinic_id'];
+            isOneToOne: false;
+            referencedRelation: 'clinics';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'operation_theatres_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       org_counters: {
         Row: {
           kind: string;
@@ -2573,6 +2744,82 @@ export type Database = {
           },
         ];
       };
+      staff_shifts: {
+        Row: {
+          clinic_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          note: string | null;
+          organization_id: string;
+          profile_id: string;
+          shift: Database['public']['Enums']['shift_kind'];
+          shift_date: string;
+          ward_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          clinic_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          note?: string | null;
+          organization_id: string;
+          profile_id: string;
+          shift: Database['public']['Enums']['shift_kind'];
+          shift_date: string;
+          ward_id?: string | null;
+        };
+        Update: {
+          clinic_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          note?: string | null;
+          organization_id?: string;
+          profile_id?: string;
+          shift?: Database['public']['Enums']['shift_kind'];
+          shift_date?: string;
+          ward_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_shifts_clinic_id_fkey';
+            columns: ['clinic_id'];
+            isOneToOne: false;
+            referencedRelation: 'clinics';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_shifts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_shifts_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_shifts_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_shifts_ward_id_fkey';
+            columns: ['ward_id'];
+            isOneToOne: false;
+            referencedRelation: 'wards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       stock_batches: {
         Row: {
           batch_no: string;
@@ -2783,6 +3030,135 @@ export type Database = {
             columns: ['plan_id'];
             isOneToOne: false;
             referencedRelation: 'plans';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      surgeries: {
+        Row: {
+          admission_id: string | null;
+          anaesthesia: string | null;
+          anaesthetist: string | null;
+          assistants: string | null;
+          cancel_reason: string | null;
+          clinic_id: string;
+          created_at: string;
+          created_by: string | null;
+          duration_minutes: number;
+          ended_at: string | null;
+          id: string;
+          operative_notes: string | null;
+          organization_id: string;
+          patient_id: string;
+          pre_op_notes: string | null;
+          procedure: string;
+          scheduled_at: string;
+          started_at: string | null;
+          status: Database['public']['Enums']['surgery_status'];
+          surgeon_id: string | null;
+          surgery_no: string;
+          theatre_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          admission_id?: string | null;
+          anaesthesia?: string | null;
+          anaesthetist?: string | null;
+          assistants?: string | null;
+          cancel_reason?: string | null;
+          clinic_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_minutes?: number;
+          ended_at?: string | null;
+          id?: string;
+          operative_notes?: string | null;
+          organization_id: string;
+          patient_id: string;
+          pre_op_notes?: string | null;
+          procedure: string;
+          scheduled_at: string;
+          started_at?: string | null;
+          status?: Database['public']['Enums']['surgery_status'];
+          surgeon_id?: string | null;
+          surgery_no: string;
+          theatre_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          admission_id?: string | null;
+          anaesthesia?: string | null;
+          anaesthetist?: string | null;
+          assistants?: string | null;
+          cancel_reason?: string | null;
+          clinic_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_minutes?: number;
+          ended_at?: string | null;
+          id?: string;
+          operative_notes?: string | null;
+          organization_id?: string;
+          patient_id?: string;
+          pre_op_notes?: string | null;
+          procedure?: string;
+          scheduled_at?: string;
+          started_at?: string | null;
+          status?: Database['public']['Enums']['surgery_status'];
+          surgeon_id?: string | null;
+          surgery_no?: string;
+          theatre_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'surgeries_admission_id_fkey';
+            columns: ['admission_id'];
+            isOneToOne: false;
+            referencedRelation: 'admissions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'surgeries_clinic_id_fkey';
+            columns: ['clinic_id'];
+            isOneToOne: false;
+            referencedRelation: 'clinics';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'surgeries_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'surgeries_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'surgeries_patient_id_fkey';
+            columns: ['patient_id'];
+            isOneToOne: false;
+            referencedRelation: 'patients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'surgeries_surgeon_id_fkey';
+            columns: ['surgeon_id'];
+            isOneToOne: false;
+            referencedRelation: 'doctors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'surgeries_theatre_id_fkey';
+            columns: ['theatre_id'];
+            isOneToOne: false;
+            referencedRelation: 'operation_theatres';
             referencedColumns: ['id'];
           },
         ];
@@ -3173,6 +3549,7 @@ export type Database = {
         Args: { p_bed: string; p_clinic: string; p_data?: Json; p_patient: string };
         Returns: Json;
       };
+      begin_appointment: { Args: { p_id: string }; Returns: Json };
       billing_apply_event: {
         Args: { p_event: string; p_event_id: string; p_payment?: Json; p_subscription: Json };
         Returns: boolean;
@@ -3229,6 +3606,7 @@ export type Database = {
         Returns: Json;
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      delete_shift: { Args: { p_id: string }; Returns: undefined };
       discharge_patient: {
         Args: { p_admission: string; p_data: Json; p_finalize_bill?: boolean };
         Returns: Json;
@@ -3261,6 +3639,7 @@ export type Database = {
       get_pharmacy_overview: { Args: { p_clinic: string }; Returns: Json };
       get_public_token_status: { Args: { p_code: string }; Returns: Json };
       get_queue_snapshot: { Args: { p_queue_id: string }; Returns: Json };
+      get_surgery: { Args: { p_id: string }; Returns: Json };
       invite_member: {
         Args: {
           p_org: string;
@@ -3281,6 +3660,20 @@ export type Database = {
         Args: { p_clinic: string; p_status?: Database['public']['Enums']['admission_status'] };
         Returns: Json;
       };
+      list_appointments: {
+        Args: {
+          p_clinic: string;
+          p_doctor?: string;
+          p_from: string;
+          p_patient?: string;
+          p_to?: string;
+        };
+        Returns: Json;
+      };
+      list_audit_logs: {
+        Args: { p_before?: number; p_limit?: number; p_org: string };
+        Returns: Json;
+      };
       list_bills: {
         Args: {
           p_clinic: string;
@@ -3289,6 +3682,10 @@ export type Database = {
           p_to?: string;
           p_unpaid_only?: boolean;
         };
+        Returns: Json;
+      };
+      list_claims: {
+        Args: { p_clinic: string; p_status?: Database['public']['Enums']['claim_status'] };
         Returns: Json;
       };
       list_encounters: {
@@ -3304,6 +3701,8 @@ export type Database = {
         };
         Returns: Json;
       };
+      list_shifts: { Args: { p_clinic: string; p_from: string; p_to: string }; Returns: Json };
+      list_surgeries: { Args: { p_clinic: string; p_from: string; p_to?: string }; Returns: Json };
       load_hospital_starter: { Args: { p_clinic: string }; Returns: Json };
       mark_arrived: { Args: { p_token_id: string }; Returns: Json };
       open_today_queue: { Args: { p_session_id: string }; Returns: Json };
@@ -3322,6 +3721,7 @@ export type Database = {
       remove_member: { Args: { p_membership_id: string }; Returns: undefined };
       remove_push_tokens: { Args: { p_tokens: string[] }; Returns: undefined };
       resume_queue: { Args: { p_queue_id: string }; Returns: Json };
+      save_appointment: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
       save_bed: { Args: { p_data: Json; p_ward: string }; Returns: Json };
       save_encounter: { Args: { p_complete?: boolean; p_data: Json; p_id: string }; Returns: Json };
       save_lab_results: {
@@ -3332,6 +3732,9 @@ export type Database = {
       save_medicine: { Args: { p_data: Json; p_org: string }; Returns: Json };
       save_patient: { Args: { p_data: Json; p_org: string }; Returns: Json };
       save_service: { Args: { p_data: Json; p_org: string }; Returns: Json };
+      save_shift: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
+      save_surgery: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
+      save_theatre: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
       save_ward: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
       search_medicines: {
         Args: { p_limit?: number; p_org: string; p_query?: string };
@@ -3339,6 +3742,14 @@ export type Database = {
       };
       search_patients: {
         Args: { p_limit?: number; p_org: string; p_query: string };
+        Returns: Json;
+      };
+      set_appointment_status: {
+        Args: {
+          p_id: string;
+          p_reason?: string;
+          p_status: Database['public']['Enums']['appointment_status'];
+        };
         Returns: Json;
       };
       set_bed_status: {
@@ -3349,6 +3760,7 @@ export type Database = {
         Args: { p_bill: string; p_discount_paise: number; p_reason?: string };
         Returns: Json;
       };
+      set_bill_insurance: { Args: { p_bill: string; p_data: Json }; Returns: Json };
       set_bookings_closed: { Args: { p_closed: boolean; p_queue_id: string }; Returns: Json };
       set_encounter_status: {
         Args: { p_id: string; p_status: Database['public']['Enums']['encounter_status'] };
@@ -3365,6 +3777,14 @@ export type Database = {
       set_organization_status: {
         Args: { p_org: string; p_status: Database['public']['Enums']['org_status'] };
         Returns: undefined;
+      };
+      set_surgery_status: {
+        Args: {
+          p_id: string;
+          p_notes?: string;
+          p_status: Database['public']['Enums']['surgery_status'];
+        };
+        Returns: Json;
       };
       set_token_thresholds: { Args: { p_thresholds: number[]; p_token_id: string }; Returns: Json };
       skip_token: { Args: { p_token_id: string }; Returns: Json };
@@ -3384,9 +3804,13 @@ export type Database = {
     };
     Enums: {
       admission_status: 'admitted' | 'discharged' | 'cancelled';
+      appointment_status:
+        'booked' | 'arrived' | 'in_consultation' | 'completed' | 'cancelled' | 'no_show';
       bed_status: 'available' | 'occupied' | 'cleaning' | 'maintenance' | 'reserved';
       bill_status: 'draft' | 'final' | 'cancelled';
       calling_mode: 'arrived_only' | 'strict';
+      claim_status:
+        'pre_auth_pending' | 'pre_auth_approved' | 'submitted' | 'query' | 'settled' | 'rejected';
       discharge_type: 'recovered' | 'lama' | 'referred' | 'death' | 'absconded' | 'other';
       encounter_status: 'open' | 'completed' | 'cancelled';
       encounter_type: 'opd' | 'emergency' | 'ipd' | 'teleconsult';
@@ -3426,8 +3850,10 @@ export type Database = {
       service_category:
         'consultation' | 'procedure' | 'lab' | 'pharmacy' | 'room' | 'nursing' | 'other';
       sex: 'male' | 'female' | 'other';
+      shift_kind: 'morning' | 'evening' | 'night' | 'general' | 'on_call';
       stock_movement_type: 'receive' | 'dispense' | 'adjust' | 'return' | 'expire';
       subscription_status: 'trialing' | 'active' | 'past_due' | 'halted' | 'cancelled';
+      surgery_status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
       token_event_type:
         | 'booked'
         | 'arrived'
@@ -3563,9 +3989,25 @@ export const Constants = {
   public: {
     Enums: {
       admission_status: ['admitted', 'discharged', 'cancelled'],
+      appointment_status: [
+        'booked',
+        'arrived',
+        'in_consultation',
+        'completed',
+        'cancelled',
+        'no_show',
+      ],
       bed_status: ['available', 'occupied', 'cleaning', 'maintenance', 'reserved'],
       bill_status: ['draft', 'final', 'cancelled'],
       calling_mode: ['arrived_only', 'strict'],
+      claim_status: [
+        'pre_auth_pending',
+        'pre_auth_approved',
+        'submitted',
+        'query',
+        'settled',
+        'rejected',
+      ],
       discharge_type: ['recovered', 'lama', 'referred', 'death', 'absconded', 'other'],
       encounter_status: ['open', 'completed', 'cancelled'],
       encounter_type: ['opd', 'emergency', 'ipd', 'teleconsult'],
@@ -3614,8 +4056,10 @@ export const Constants = {
         'other',
       ],
       sex: ['male', 'female', 'other'],
+      shift_kind: ['morning', 'evening', 'night', 'general', 'on_call'],
       stock_movement_type: ['receive', 'dispense', 'adjust', 'return', 'expire'],
       subscription_status: ['trialing', 'active', 'past_due', 'halted', 'cancelled'],
+      surgery_status: ['scheduled', 'in_progress', 'completed', 'cancelled'],
       token_event_type: [
         'booked',
         'arrived',

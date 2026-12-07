@@ -44,6 +44,7 @@ export const BACKEND_ERROR_CODES = [
   'session_ended',
   'session_not_found',
   'session_not_today',
+  'slot_taken',
   'staff_limit_reached',
   'subscription_inactive',
   'token_not_cancellable',

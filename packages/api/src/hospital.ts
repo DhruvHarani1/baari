@@ -17,6 +17,26 @@ export type BedStatus = Enums['bed_status'];
 export type AdmissionStatus = Enums['admission_status'];
 export type DischargeType = Enums['discharge_type'];
 export type NursingNoteKind = Enums['nursing_note_kind'];
+export type AppointmentStatus = Enums['appointment_status'];
+export type SurgeryStatus = Enums['surgery_status'];
+export type ClaimStatus = Enums['claim_status'];
+export type ShiftKind = Enums['shift_kind'];
+
+export const CLAIM_STATUSES: readonly ClaimStatus[] = [
+  'pre_auth_pending',
+  'pre_auth_approved',
+  'submitted',
+  'query',
+  'settled',
+  'rejected',
+];
+export const SHIFT_KINDS: readonly ShiftKind[] = [
+  'morning',
+  'evening',
+  'night',
+  'general',
+  'on_call',
+];
 
 export const SEXES: readonly Sex[] = ['male', 'female', 'other'];
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
@@ -287,6 +307,14 @@ export interface BillInput {
 
 export interface Bill {
   id: string;
+  insurer?: string | null;
+  tpa?: string | null;
+  policy_no?: string | null;
+  claim_no?: string | null;
+  claim_status?: ClaimStatus | null;
+  claim_amount_paise?: number | null;
+  approved_paise?: number | null;
+  claim_notes?: string | null;
   clinic_id: string;
   bill_no: string;
   status: BillStatus;
@@ -672,6 +700,135 @@ export interface HospitalDashboard {
   revenue_7d?: { date: string; amount_paise: number }[];
 }
 
+// ---------------------------------------------------------------------------------------------
+// Scheduling: appointments and operation theatre
+// ---------------------------------------------------------------------------------------------
+export interface Appointment {
+  id: string;
+  clinic_id: string;
+  patient_id: string;
+  doctor_id: string | null;
+  appointment_no: string;
+  starts_at: string;
+  ends_at: string;
+  duration_minutes: number;
+  status: AppointmentStatus;
+  reason: string | null;
+  notes: string | null;
+  cancel_reason: string | null;
+  encounter_id: string | null;
+  doctor_name: string | null;
+  patient: PatientBrief & { phone?: string | null };
+}
+export interface AppointmentInput {
+  id?: string;
+  patient_id?: string;
+  doctor_id?: string | null;
+  starts_at: string;
+  duration_minutes?: number;
+  reason?: string;
+  notes?: string;
+}
+
+export interface Theatre {
+  id: string;
+  clinic_id: string;
+  name: string;
+  is_active: boolean;
+}
+export interface Surgery {
+  id: string;
+  clinic_id: string;
+  theatre_id: string;
+  theatre: string;
+  patient_id: string;
+  admission_id: string | null;
+  admission_no: string | null;
+  surgeon_id: string | null;
+  surgeon_name: string | null;
+  surgery_no: string;
+  procedure: string;
+  anaesthesia: string | null;
+  anaesthetist: string | null;
+  assistants: string | null;
+  scheduled_at: string;
+  ends_at: string;
+  duration_minutes: number;
+  status: SurgeryStatus;
+  started_at: string | null;
+  ended_at: string | null;
+  pre_op_notes?: string | null;
+  operative_notes?: string | null;
+  cancel_reason: string | null;
+  patient: PatientBrief & { allergies?: string | null; blood_group?: string | null };
+}
+export interface SurgeryInput {
+  id?: string;
+  theatre_id: string;
+  patient_id?: string;
+  admission_id?: string | null;
+  surgeon_id?: string | null;
+  procedure: string;
+  anaesthesia?: string;
+  anaesthetist?: string;
+  assistants?: string;
+  scheduled_at: string;
+  duration_minutes?: number;
+  pre_op_notes?: string;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Admin: insurance claims, audit log, duty roster
+// ---------------------------------------------------------------------------------------------
+export interface InsuranceInput {
+  insurer: string;
+  tpa?: string;
+  policy_no?: string;
+  claim_no?: string;
+  claim_status?: ClaimStatus | null;
+  claim_amount_paise?: number | null;
+  approved_paise?: number | null;
+  claim_notes?: string;
+}
+export interface Claim {
+  id: string;
+  bill_no: string;
+  created_at: string;
+  status: BillStatus;
+  total_paise: number;
+  paid_paise: number;
+  insurer: string;
+  tpa: string | null;
+  policy_no: string | null;
+  claim_no: string | null;
+  claim_status: ClaimStatus | null;
+  claim_amount_paise: number | null;
+  approved_paise: number | null;
+  claim_updated_at: string | null;
+  patient_name: string;
+  uhid: string | null;
+}
+export interface AuditEntry {
+  id: number;
+  created_at: string;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  actor: string;
+}
+export interface Roster {
+  staff: { profile_id: string; role: Enums['member_role']; name: string | null }[];
+  shifts: {
+    id: string;
+    profile_id: string;
+    shift_date: string;
+    shift: ShiftKind;
+    ward_id: string | null;
+    ward: string | null;
+    note: string | null;
+  }[];
+}
+
 /** Hospital operations (patients, OPD, billing, pharmacy, lab, in-patients). */
 export function hospitalApi(client: BaariClient) {
   return {
@@ -966,6 +1123,97 @@ export function hospitalApi(client: BaariClient) {
     getHospitalDashboard: (clinicId: string) =>
       call<HospitalDashboard, 'get_hospital_dashboard'>(client, 'get_hospital_dashboard', {
         p_clinic: clinicId,
+      }),
+
+    // Appointments
+    saveAppointment: (clinicId: string, data: AppointmentInput) =>
+      call<Appointment, 'save_appointment'>(client, 'save_appointment', {
+        p_clinic: clinicId,
+        p_data: data as never,
+      }),
+    setAppointmentStatus: (id: string, status: AppointmentStatus, reason?: string) =>
+      call<Appointment, 'set_appointment_status'>(client, 'set_appointment_status', {
+        p_id: id,
+        p_status: status,
+        p_reason: reason,
+      }),
+    beginAppointment: (id: string) =>
+      call<{ encounter_id: string; appointment: Appointment }, 'begin_appointment'>(
+        client,
+        'begin_appointment',
+        { p_id: id },
+      ),
+    listAppointments: (
+      clinicId: string,
+      from: string,
+      opts: { to?: string; doctorId?: string; patientId?: string } = {},
+    ) =>
+      call<Appointment[], 'list_appointments'>(client, 'list_appointments', {
+        p_clinic: clinicId,
+        p_from: from,
+        p_to: opts.to,
+        p_doctor: opts.doctorId,
+        p_patient: opts.patientId,
+      }),
+
+    // Operation theatre
+    saveTheatre: (clinicId: string, data: { id?: string; name: string; is_active?: boolean }) =>
+      call<Theatre, 'save_theatre'>(client, 'save_theatre', {
+        p_clinic: clinicId,
+        p_data: data as never,
+      }),
+    saveSurgery: (clinicId: string, data: SurgeryInput) =>
+      call<Surgery, 'save_surgery'>(client, 'save_surgery', {
+        p_clinic: clinicId,
+        p_data: data as never,
+      }),
+    setSurgeryStatus: (id: string, status: SurgeryStatus, notes?: string) =>
+      call<Surgery, 'set_surgery_status'>(client, 'set_surgery_status', {
+        p_id: id,
+        p_status: status,
+        p_notes: notes,
+      }),
+    getSurgery: (id: string) => call<Surgery, 'get_surgery'>(client, 'get_surgery', { p_id: id }),
+    listSurgeries: (clinicId: string, from: string, to?: string) =>
+      call<{ theatres: Theatre[]; surgeries: Surgery[] }, 'list_surgeries'>(
+        client,
+        'list_surgeries',
+        { p_clinic: clinicId, p_from: from, p_to: to },
+      ),
+
+    // Insurance, audit, roster
+    setBillInsurance: (billId: string, data: InsuranceInput) =>
+      call<Bill, 'set_bill_insurance'>(client, 'set_bill_insurance', {
+        p_bill: billId,
+        p_data: data as never,
+      }),
+    listClaims: (clinicId: string, status?: ClaimStatus) =>
+      call<Claim[], 'list_claims'>(client, 'list_claims', { p_clinic: clinicId, p_status: status }),
+    listAuditLogs: (orgId: string, before?: number) =>
+      call<AuditEntry[], 'list_audit_logs'>(client, 'list_audit_logs', {
+        p_org: orgId,
+        p_before: before,
+      }),
+    saveShift: (
+      clinicId: string,
+      data: {
+        profile_id: string;
+        shift_date: string;
+        shift: ShiftKind;
+        ward_id?: string;
+        note?: string;
+      },
+    ) =>
+      call<{ id: string }, 'save_shift'>(client, 'save_shift', {
+        p_clinic: clinicId,
+        p_data: data as never,
+      }),
+    deleteShift: (id: string) => call<null, 'delete_shift'>(client, 'delete_shift', { p_id: id }),
+    listShifts: (clinicId: string, from: string, to: string) =>
+      call<Roster, 'list_shifts'>(client, 'list_shifts', {
+        p_clinic: clinicId,
+        p_from: from,
+        p_to: to,
       }),
   };
 }

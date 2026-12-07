@@ -275,3 +275,32 @@ const styles = StyleSheet.create({
   th: { backgroundColor: colors.surface, borderTopWidth: 0 },
   link: { minHeight: 40, justifyContent: 'center', paddingHorizontal: spacing.xs },
 });
+
+/** Previous / today / next day buttons with the date shown. */
+export function DayNav({
+  date,
+  today,
+  onChange,
+  label,
+  todayLabel,
+}: {
+  date: string;
+  today: string;
+  onChange: (date: string) => void;
+  label: string;
+  todayLabel: string;
+}) {
+  const shift = (days: number) => {
+    const d = new Date(`${date}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    onChange(d.toISOString().slice(0, 10));
+  };
+  return (
+    <View style={[styles.row, { gap: spacing.sm }]}>
+      <LinkButton label="◀" onPress={() => shift(-1)} />
+      <AppText variant="heading">{label}</AppText>
+      <LinkButton label="▶" onPress={() => shift(1)} />
+      {date !== today ? <LinkButton label={todayLabel} onPress={() => onChange(today)} /> : null}
+    </View>
+  );
+}
