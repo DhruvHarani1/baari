@@ -1,11 +1,17 @@
 import { Stack } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { dictionaries, type MessageKey } from '@baari/i18n';
 import { AppText, Banner, Button, ListRow, maxDeskWidth, Screen } from '@baari/ui';
 import { Loading } from '@/components/loading';
 import { api } from '@/lib/backend';
 import { useErrorText } from '@/lib/errors';
 import { fmtDateTime, useHms } from '@/lib/hms';
 import { useT } from '@/lib/i18n';
+
+const actionLabel = (action: string, t: ReturnType<typeof useT>) =>
+  `audit.action.${action}` in dictionaries.en
+    ? t(`audit.action.${action}` as MessageKey)
+    : action.replace(/[._]/g, ' ');
 
 /** Owner/admin view of who did what (bills, payments, stock, records), newest first. */
 export default function AuditLog() {
@@ -33,7 +39,7 @@ export default function AuditLog() {
       {rows.map((r) => (
         <ListRow
           key={r.id}
-          title={`${r.action.replace(/[._]/g, ' ')}`}
+          title={actionLabel(r.action, t)}
           subtitle={`${fmtDateTime(r.created_at)} · ${r.actor} · ${r.entity}`}
         />
       ))}

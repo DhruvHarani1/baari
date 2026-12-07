@@ -134,6 +134,11 @@ export default function PatientChartScreen() {
             onPress={() => router.push(`/ipd?admit=${p.id}`)}
           />
         ) : null}
+        <Button
+          variant="ghost"
+          label={`🪪 ${t('patients.idCard')}`}
+          onPress={() => router.push(`/print/patient/${p.id}`)}
+        />
       </Row>
 
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
