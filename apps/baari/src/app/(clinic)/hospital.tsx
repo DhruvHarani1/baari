@@ -48,6 +48,14 @@ export default function HospitalHome() {
     enabled: !!clinicId && can('ipd'),
     queryFn: () => api.listSurgeries(clinicId, today),
   });
+  const er = useQuery({
+    queryKey: ['emergency', clinicId],
+    enabled: !!clinicId && showAppts,
+    queryFn: () => api.listEmergency(clinicId),
+    refetchInterval: 60_000,
+  });
+  const erOpen = (er.data ?? []).filter((c) => c.status === 'open');
+  const erRed = erOpen.filter((c) => c.triage === 'red').length;
   const apptsOpen = (appts.data ?? []).filter(
     (a) => a.status === 'booked' || a.status === 'arrived',
   );
@@ -64,6 +72,16 @@ export default function HospitalHome() {
           tone="primary"
           onPress={go('/queue')}
         />,
+        er.data && er.data.length ? (
+          <Stat
+            key="er"
+            label={t('er.title')}
+            value={erOpen.length}
+            hint={erRed ? `${t('er.count.red')}: ${erRed}` : null}
+            tone={erRed ? 'danger' : 'neutral'}
+            onPress={go('/emergency')}
+          />
+        ) : null,
         appts.data ? (
           <Stat
             key="appts"
@@ -165,6 +183,7 @@ export default function HospitalHome() {
   const actions = [
     can('patients.write') && { label: t('hms.action.register'), href: '/patients/edit' },
     can('patients.write') && { label: t('appt.new'), href: '/appointments?book=1' },
+    can('patients.write') && { label: `🚑 ${t('er.register')}`, href: '/emergency?register=1' },
     can('billing') && { label: t('hms.action.newBill'), href: '/bills/new' },
     can('ipd') && { label: t('hms.action.admit'), href: '/ipd' },
     (can('lab') || can('clinical.write')) && { label: t('hms.action.labOrder'), href: '/lab/new' },

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ER_DISPOSITIONS, ER_TRIAGES, type ErCase, type ErDisposition } from '@baari/api';
 import type { MessageKey } from '@baari/i18n';
@@ -24,14 +24,15 @@ import { useErrorText } from '@/lib/errors';
 import { fmtDateTime, useAgeSex, useHms } from '@/lib/hms';
 import { useT } from '@/lib/i18n';
 
-/** Casualty board: open cases sickest first, register in one sheet, re-triage, close with an outcome. */
+/** Casualty board: open cases sickest first, register in one sheet (?register=1 opens it), re-triage, close with an outcome. */
 export default function Emergency() {
   const t = useT();
   const errorText = useErrorText();
   const ageSex = useAgeSex();
   const queryClient = useQueryClient();
   const { clinicId, can } = useHms();
-  const [registering, setRegistering] = useState(false);
+  const { register } = useLocalSearchParams<{ register?: string }>();
+  const [registering, setRegistering] = useState(!!register);
   const [closing, setClosing] = useState<ErCase | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
