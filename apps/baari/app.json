@@ -77,6 +77,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "dhruv111haranis-team",
+    "extra": {
+      "eas": {
+        "projectId": "d497d180-21cf-418d-997a-6cdedf8c7e26"
+      }
     }
   }
 }
