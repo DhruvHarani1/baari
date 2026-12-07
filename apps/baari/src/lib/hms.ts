@@ -85,3 +85,7 @@ export function useAgeSex() {
     [t],
   );
 }
+
+/** Badge colour for a lab order status. */
+export const labTone = (s: string): 'success' | 'neutral' | 'warning' | 'danger' =>
+  s === 'completed' ? 'success' : s === 'cancelled' ? 'neutral' : 'warning';
