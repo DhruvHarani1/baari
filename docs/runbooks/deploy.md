@@ -67,19 +67,26 @@ Free projects pause after a week without traffic: move baari-prod to Pro before 
 
 ## 2. Web app (Cloudflare Pages)
 
-1. Create the Pages project `baari` (direct upload) once: `npx wrangler pages project create baari`.
-2. Build and upload:
+Set up 2026-12-07. Pages project **`baari`** (`https://baari-e5v.pages.dev`), connected to GitHub
+`DhruvHarani1/baari` through Cloudflare's Git integration: **every push to `main` deploys production**;
+pushes to other branches build a preview (`https://<branch>.baari-e5v.pages.dev`).
 
-   ```bash
-   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… \
-   EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co \
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable key> \
-   EXPO_PUBLIC_APP_URL=https://app.baari.in \
-   ./scripts/deploy-web.sh production
-   ```
+1. Build settings (set via API): command `pnpm --filter @baari/app build:web`, output
+   `apps/baari/dist`, build image v3, `NODE_VERSION=22`, `PNPM_VERSION` = root `packageManager`
+   version (update both together).
+2. Build variables (public values only; Pages → baari → Settings → Variables):
 
-   The script refuses secret keys. `public/_redirects` makes every path load the app;
-   `public/_headers` adds security headers.
+   | Variable                        | Production (`main`)           | Preview (other branches)      |
+   | ------------------------------- | ----------------------------- | ----------------------------- |
+   | `EXPO_PUBLIC_SUPABASE_URL`      | baari-prod URL                | baari-dev URL                 |
+   | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | baari-prod publishable key    | baari-dev publishable key     |
+   | `EXPO_PUBLIC_APP_URL`           | `https://baari-e5v.pages.dev` | `https://baari-e5v.pages.dev` |
+
+   When `app.baari.in` is live, change `EXPO_PUBLIC_APP_URL`, the Supabase `APP_URL` secret and auth
+   `site_url` to it (all three point at `baari-e5v.pages.dev` until then), then redeploy.
+
+   `scripts/deploy-web.sh` (direct upload with wrangler) still works from a normal computer, but
+   not from Claude's cloud sandbox, whose proxy replaces the upload token wrangler sends.
 
 3. Custom domain: Pages → baari → Custom domains → `app.baari.in` (DNS record is created
    automatically when the zone is on Cloudflare).
