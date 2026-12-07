@@ -29,6 +29,9 @@ MVP rule ("no medical data") excluded, and giving many staff types access to dif
 
 - Baari now holds health data, which India's DPDP Act treats as personal data needing clear consent and purpose. The
   privacy policy and the hospital agreement must say so before a real hospital uses these modules (founder action).
-- Backups, access logs and data export become sales questions; audit rows exist, an export screen is future work.
-- Insurance/TPA claims, operation theatre scheduling, HR/payroll and ABHA (national health ID) linking are not built
-  yet; the data model leaves room for them.
+- Backups, access logs and data export become sales questions; owners and admins see an activity log, and reports
+  download as CSV.
+- Later additions follow the same rule: operation notes and emergency complaints are clinical (hidden from front
+  desk, billing and pharmacy); insurance claims are billing data; analytics show diagnosis counts only, never which
+  patient, and only to roles that may read clinical data.
+- HR/payroll and ABHA (national health ID) linking are not built yet.

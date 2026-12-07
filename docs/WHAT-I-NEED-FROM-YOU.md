@@ -3,7 +3,7 @@
 **You:** create accounts, pay, sign forms, and hand me access tokens.
 **Claude:** everything else: projects, configuration, deploys, app builds, testing.
 
-**Status (7 December 2026):** Baari starts **small and paperwork-free**: people sign in with an **email code**, clinics
+**Status (8 December 2026):** Baari starts **small and paperwork-free**: people sign in with an **email code**, clinics
 pay you by **UPI**, and you confirm payments in the admin page. Phone OTP, SMS and Razorpay (which need GST and DLT
 paperwork) are built and switched off until you have income. Why: [ADR 0005](adr/0005-email-login-and-manual-upi-first.md).
 
@@ -173,18 +173,33 @@ it daily: <https://supabase.com/dashboard/org/ddnkotvazzpludjoqxim/billing> → 
 
 Baari is now a hospital management system as well as a token queue. Built and tested:
 
-- **Home dashboard** with today's numbers (OPD, in-patients, beds, lab, pharmacy alerts, money) and a 7-day chart.
-- **Patients**: registration with a hospital number (UHID), search, allergies warning, full history.
+- **Home dashboard** with today's numbers (OPD, appointments, in-patients, beds, OT, lab, pharmacy alerts, money) and
+  a 7-day chart.
+- **Patients**: registration with a hospital number (UHID), search, allergies warning, full history, printable
+  wallet-size **ID card** with a QR code.
+- **Appointments**: book future visits by doctor and time (double booking refused), check-in, start the consultation.
+- **Emergency / casualty**: one-step registration (name can be "Unknown"), red/yellow/green triage board, MLC flag,
+  outcome (discharged, admitted, referred, LAMA, expired); "admitted" opens the bed admission.
 - **Consultations**: notes, diagnosis, vitals, prescriptions, printable prescription; start one from a queue token.
 - **Billing**: price list, bills with discount and GST, cash/UPI/card payments, refunds, printable receipts,
-  collections report.
-- **Pharmacy**: medicines, stock by batch and expiry, low-stock and expiry alerts, selling from prescriptions.
+  **insurance / TPA claims** (pre-auth to settlement), collections report.
+- **Pharmacy**: medicines, stock by batch and expiry, low-stock and expiry alerts, selling from prescriptions,
+  **suppliers and purchase entries** (stock in from a supplier invoice, money owed to suppliers, "order low stock").
 - **Laboratory**: test catalogue with normal ranges, orders, sample collection, results with High/Low flags,
   printable reports.
 - **In-patients**: bed board, admission with advance, notes, vitals, bed transfer, charges, discharge with
   automatic room charges, printable discharge summary.
-- **Hospital setup**: wards and beds, price list, one-click starter data for demos; staff roles (admin, nurse,
-  pharmacist, lab technician, accountant) invited and changed in Clinic settings.
+- **Operation theatre**: theatres, surgery schedule (clashes refused), start/complete with operative notes, printable
+  OT note.
+- **Reports**: collections, **hospital analytics** (footfall, new patients, admissions, average stay, bed occupancy,
+  doctor-wise work, revenue by department, top lab tests, top diagnoses) with CSV download.
+- **Staff**: roles (admin, doctor, nurse, receptionist, pharmacist, lab technician, accountant), **duty roster**
+  (weekly shifts, copy last week), **activity log** of every important change.
+- **Hospital setup**: wards and beds, price list, one-click starter data for demos.
+
+Each person only sees what their role needs; doctors' notes and diagnoses are never shown to billing, pharmacy or
+platform admins ([ADR 0006](adr/0006-hospital-edition-clinical-data.md)). A 10-minute demo script for pitching is in
+[HOSPITAL-DEMO.md](HOSPITAL-DEMO.md).
 
 **To try it:** open the preview link, sign in, go to **Hospital setup → Modules → Load starter data**, then register a
 patient and follow the quick actions on Home.
