@@ -51,6 +51,7 @@ describe('modulesFor', () => {
     expect(modulesFor('lab_technician')).toEqual(['patients', 'lab', 'roster']);
     expect(modulesFor('receptionist')).toEqual([
       'queue',
+      'emergency',
       'appointments',
       'patients',
       'ipd',

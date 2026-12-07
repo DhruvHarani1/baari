@@ -63,6 +63,7 @@ export function can(role: string | null | undefined, permission: Permission): bo
 /** Hospital modules shown in the app, and the permission that opens each one. */
 export const MODULES = [
   { key: 'queue', permission: null },
+  { key: 'emergency', permission: 'patients.read' },
   { key: 'appointments', permission: 'patients.read' },
   { key: 'patients', permission: 'patients.read' },
   { key: 'opd', permission: 'clinical.read' },
@@ -79,7 +80,7 @@ export type ModuleKey = (typeof MODULES)[number]['key'];
 
 export function modulesFor(role: string | null | undefined): ModuleKey[] {
   return MODULES.filter((m) => {
-    if (m.key === 'queue' || m.key === 'appointments') {
+    if (m.key === 'queue' || m.key === 'appointments' || m.key === 'emergency') {
       return can(role, 'patients.write') || can(role, 'clinical.read');
     }
     if (m.key === 'lab') return can(role, 'lab') || can(role, 'clinical.read');

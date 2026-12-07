@@ -1213,24 +1213,29 @@ export type Database = {
       encounters: {
         Row: {
           advice: string | null;
+          arrival_mode: Database['public']['Enums']['er_arrival'] | null;
           chief_complaint: string | null;
           clinic_id: string;
           completed_at: string | null;
           created_at: string;
           created_by: string | null;
           diagnosis: string | null;
+          disposition: Database['public']['Enums']['er_disposition'] | null;
+          disposition_note: string | null;
           doctor_id: string | null;
           encounter_no: string;
           examination: string | null;
           follow_up_date: string | null;
           history: string | null;
           id: string;
+          is_mlc: boolean;
           notes: string | null;
           organization_id: string;
           patient_id: string;
           started_at: string;
           status: Database['public']['Enums']['encounter_status'];
           token_id: string | null;
+          triage: Database['public']['Enums']['er_triage'] | null;
           type: Database['public']['Enums']['encounter_type'];
           updated_at: string;
           updated_by: string | null;
@@ -1238,48 +1243,58 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           advice?: string | null;
+          arrival_mode?: Database['public']['Enums']['er_arrival'] | null;
           chief_complaint?: string | null;
           clinic_id: string;
           completed_at?: string | null;
           created_at?: string;
           created_by?: string | null;
           diagnosis?: string | null;
+          disposition?: Database['public']['Enums']['er_disposition'] | null;
+          disposition_note?: string | null;
           doctor_id?: string | null;
           encounter_no: string;
           examination?: string | null;
           follow_up_date?: string | null;
           history?: string | null;
           id?: string;
+          is_mlc?: boolean;
           notes?: string | null;
           organization_id: string;
           patient_id: string;
           started_at?: string;
           status?: Database['public']['Enums']['encounter_status'];
           token_id?: string | null;
+          triage?: Database['public']['Enums']['er_triage'] | null;
           type?: Database['public']['Enums']['encounter_type'];
           updated_at?: string;
           updated_by?: string | null;
         };
         Update: {
           advice?: string | null;
+          arrival_mode?: Database['public']['Enums']['er_arrival'] | null;
           chief_complaint?: string | null;
           clinic_id?: string;
           completed_at?: string | null;
           created_at?: string;
           created_by?: string | null;
           diagnosis?: string | null;
+          disposition?: Database['public']['Enums']['er_disposition'] | null;
+          disposition_note?: string | null;
           doctor_id?: string | null;
           encounter_no?: string;
           examination?: string | null;
           follow_up_date?: string | null;
           history?: string | null;
           id?: string;
+          is_mlc?: boolean;
           notes?: string | null;
           organization_id?: string;
           patient_id?: string;
           started_at?: string;
           status?: Database['public']['Enums']['encounter_status'];
           token_id?: string | null;
+          triage?: Database['public']['Enums']['er_triage'] | null;
           type?: Database['public']['Enums']['encounter_type'];
           updated_at?: string;
           updated_by?: string | null;
@@ -3582,6 +3597,14 @@ export type Database = {
       check_in: { Args: { p_token_id: string }; Returns: Json };
       check_in_at_clinic: { Args: { p_desk_code: string }; Returns: number };
       claim_notifications: { Args: { p_limit?: number }; Returns: Json };
+      close_emergency: {
+        Args: {
+          p_disposition: Database['public']['Enums']['er_disposition'];
+          p_id: string;
+          p_note?: string;
+        };
+        Returns: Json;
+      };
       close_queue: { Args: { p_queue_id: string }; Returns: Json };
       collect_lab_sample: { Args: { p_order: string }; Returns: Json };
       complete_notification: {
@@ -3692,6 +3715,7 @@ export type Database = {
         Args: { p_clinic: string; p_status?: Database['public']['Enums']['claim_status'] };
         Returns: Json;
       };
+      list_emergency: { Args: { p_clinic: string }; Returns: Json };
       list_encounters: {
         Args: { p_clinic: string; p_date?: string; p_doctor?: string };
         Returns: Json;
@@ -3721,6 +3745,7 @@ export type Database = {
         Returns: Json;
       };
       register_device: { Args: { p_platform: string; p_push_token: string }; Returns: undefined };
+      register_emergency: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
       remove_bill_item: { Args: { p_item: string }; Returns: Json };
       remove_member: { Args: { p_membership_id: string }; Returns: undefined };
       remove_push_tokens: { Args: { p_tokens: string[] }; Returns: undefined };
@@ -3766,6 +3791,14 @@ export type Database = {
       };
       set_bill_insurance: { Args: { p_bill: string; p_data: Json }; Returns: Json };
       set_bookings_closed: { Args: { p_closed: boolean; p_queue_id: string }; Returns: Json };
+      set_emergency_triage: {
+        Args: {
+          p_doctor?: string;
+          p_id: string;
+          p_triage: Database['public']['Enums']['er_triage'];
+        };
+        Returns: Json;
+      };
       set_encounter_status: {
         Args: { p_id: string; p_status: Database['public']['Enums']['encounter_status'] };
         Returns: Json;
@@ -3818,6 +3851,9 @@ export type Database = {
       discharge_type: 'recovered' | 'lama' | 'referred' | 'death' | 'absconded' | 'other';
       encounter_status: 'open' | 'completed' | 'cancelled';
       encounter_type: 'opd' | 'emergency' | 'ipd' | 'teleconsult';
+      er_arrival: 'walk_in' | 'ambulance' | 'referred' | 'police';
+      er_disposition: 'discharged' | 'admitted' | 'referred' | 'lama' | 'expired';
+      er_triage: 'red' | 'yellow' | 'green';
       exception_type: 'closed' | 'custom_hours';
       lab_order_status: 'ordered' | 'collected' | 'completed' | 'cancelled';
       manual_payment_status: 'pending' | 'approved' | 'rejected';
@@ -4015,6 +4051,9 @@ export const Constants = {
       discharge_type: ['recovered', 'lama', 'referred', 'death', 'absconded', 'other'],
       encounter_status: ['open', 'completed', 'cancelled'],
       encounter_type: ['opd', 'emergency', 'ipd', 'teleconsult'],
+      er_arrival: ['walk_in', 'ambulance', 'referred', 'police'],
+      er_disposition: ['discharged', 'admitted', 'referred', 'lama', 'expired'],
+      er_triage: ['red', 'yellow', 'green'],
       exception_type: ['closed', 'custom_hours'],
       lab_order_status: ['ordered', 'collected', 'completed', 'cancelled'],
       manual_payment_status: ['pending', 'approved', 'rejected'],

@@ -21,6 +21,18 @@ export type AppointmentStatus = Enums['appointment_status'];
 export type SurgeryStatus = Enums['surgery_status'];
 export type ClaimStatus = Enums['claim_status'];
 export type ShiftKind = Enums['shift_kind'];
+export type ErTriage = Enums['er_triage'];
+export type ErArrival = Enums['er_arrival'];
+export type ErDisposition = Enums['er_disposition'];
+export const ER_TRIAGES: ErTriage[] = ['red', 'yellow', 'green'];
+export const ER_ARRIVALS: ErArrival[] = ['walk_in', 'ambulance', 'referred', 'police'];
+export const ER_DISPOSITIONS: ErDisposition[] = [
+  'discharged',
+  'admitted',
+  'referred',
+  'lama',
+  'expired',
+];
 
 export const CLAIM_STATUSES: readonly ClaimStatus[] = [
   'pre_auth_pending',
@@ -185,6 +197,48 @@ export interface Encounter {
   completed_at: string | null;
   prescription: PrescriptionItem[];
   vitals: Vitals | null;
+  triage: ErTriage | null;
+  arrival_mode: ErArrival | null;
+  is_mlc: boolean;
+  disposition: ErDisposition | null;
+  disposition_note: string | null;
+}
+
+/** A casualty case on the emergency board. Complaint and note are null for non-clinical staff. */
+export interface ErCase {
+  id: string;
+  encounter_no: string;
+  status: EncounterStatus;
+  triage: ErTriage | null;
+  arrival_mode: ErArrival | null;
+  is_mlc: boolean;
+  disposition: ErDisposition | null;
+  disposition_note: string | null;
+  chief_complaint: string | null;
+  started_at: string;
+  completed_at: string | null;
+  doctor_name: string | null;
+  patient: {
+    id: string;
+    uhid: string;
+    full_name: string;
+    sex: Sex | null;
+    age_years: number | null;
+    phone: string | null;
+  };
+}
+
+export interface ErRegistration {
+  patient_id?: string;
+  full_name?: string;
+  sex?: Sex;
+  age_years?: number;
+  phone?: string;
+  triage: ErTriage;
+  arrival_mode?: ErArrival;
+  is_mlc?: boolean;
+  chief_complaint?: string;
+  doctor_id?: string;
 }
 
 export interface EncounterDetail extends Encounter {
@@ -1217,6 +1271,25 @@ export function hospitalApi(client: BaariClient) {
       call<Bill, 'set_bill_insurance'>(client, 'set_bill_insurance', {
         p_bill: billId,
         p_data: data as never,
+      }),
+    registerEmergency: (clinicId: string, data: ErRegistration) =>
+      call<ErCase, 'register_emergency'>(client, 'register_emergency', {
+        p_clinic: clinicId,
+        p_data: data as never,
+      }),
+    listEmergency: (clinicId: string) =>
+      call<ErCase[], 'list_emergency'>(client, 'list_emergency', { p_clinic: clinicId }),
+    setEmergencyTriage: (id: string, triage: ErTriage, doctorId?: string) =>
+      call<ErCase, 'set_emergency_triage'>(client, 'set_emergency_triage', {
+        p_id: id,
+        p_triage: triage,
+        p_doctor: doctorId,
+      }),
+    closeEmergency: (id: string, disposition: ErDisposition, note?: string) =>
+      call<ErCase, 'close_emergency'>(client, 'close_emergency', {
+        p_id: id,
+        p_disposition: disposition,
+        p_note: note,
       }),
     getHospitalAnalytics: (clinicId: string, from: string, to: string) =>
       call<HospitalAnalytics, 'get_hospital_analytics'>(client, 'get_hospital_analytics', {
