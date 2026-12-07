@@ -1,3 +1,5 @@
+import { hospitalEn } from './hospital.en';
+
 /** English: the source of truth for keys. Use {name} placeholders for values. */
 export const en = {
   'app.name': 'Baari',
@@ -478,6 +480,8 @@ export const en = {
   'error.payments_not_configured': 'Payment is not set up yet. Please contact Baari.',
   'error.too_many_pending_payments':
     'You already have payments waiting for confirmation. Please wait until we confirm them.',
+
+  ...hospitalEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

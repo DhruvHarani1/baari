@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import { router } from 'expo-router';
 import type { SnapshotToken } from '@baari/api';
 import type { MessageKey } from '@baari/i18n';
-import { AppText, Button, Sheet } from '@baari/ui';
+import { AppText, Banner, Button, Sheet } from '@baari/ui';
 import { api } from '@/lib/backend';
+import { useErrorText } from '@/lib/errors';
+import { useHms } from '@/lib/hms';
 import { useT } from '@/lib/i18n';
 
 type Action = {
@@ -45,11 +49,34 @@ export function TokenActionsSheet({
   onAction: (run: () => Promise<unknown>) => void;
 }) {
   const t = useT();
+  const errorText = useErrorText();
+  const { can, clinicId } = useHms();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   if (!token) return null;
+  // Open (or continue) the consultation for this token: finds or registers the patient first.
+  const consult = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const patient = await api.patientForToken(token.id);
+      const encounter = await api.startEncounter(clinicId, patient.id, { tokenId: token.id });
+      onClose();
+      router.push(`/opd/${encounter.id}`);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Sheet visible onClose={onClose} title={`#${token.token_no} · ${token.name ?? ''}`}>
       {token.phone ? <AppText color="textMuted">{token.phone}</AppText> : null}
       <AppText color="textMuted">{t(`status.${token.status}`)}</AppText>
+      {error ? <Banner tone="danger">{error}</Banner> : null}
+      {can('vitals.write') && token.status !== 'cancelled' ? (
+        <Button label={`🩺 ${t('opd.fromQueue')}`} onPress={consult} loading={busy} />
+      ) : null}
       {actionsFor(token.status).map((a) => (
         <Button
           key={a.key}

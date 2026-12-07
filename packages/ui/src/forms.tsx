@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Switch,
   TextInput,
@@ -95,8 +96,13 @@ export function Sheet({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close">
         <Pressable style={styles.sheet} onPress={() => undefined}>
-          <AppText variant="title">{title}</AppText>
-          {children}
+          <ScrollView
+            contentContainerStyle={styles.sheetContent}
+            keyboardShouldPersistTaps="handled"
+          >
+            <AppText variant="title">{title}</AppText>
+            {children}
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -242,9 +248,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    padding: spacing.xl,
-    gap: spacing.md,
+    maxHeight: '92%',
   },
+  sheetContent: { padding: spacing.xl, gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     minHeight: 40,

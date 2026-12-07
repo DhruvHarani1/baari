@@ -62,7 +62,7 @@ export default function RegisterClinic() {
 
   const finish = () => {
     setMode('clinic');
-    router.replace('/queue');
+    router.replace('/hospital');
   };
 
   return (

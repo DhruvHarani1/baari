@@ -1,4 +1,5 @@
 import type { Messages } from './en';
+import { hospitalHi } from './hospital.hi';
 
 /** Hindi. TypeScript fails the build if any key from English is missing. */
 export const hi: Messages = {
@@ -469,4 +470,6 @@ export const hi: Messages = {
   'error.payments_not_configured': 'भुगतान अभी शुरू नहीं हुआ है। कृपया Baari से संपर्क करें।',
   'error.too_many_pending_payments':
     'आपके कुछ भुगतान पहले से पुष्टि के इंतज़ार में हैं। कृपया उनकी पुष्टि होने तक रुकें।',
+
+  ...hospitalHi,
 };

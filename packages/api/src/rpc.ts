@@ -24,7 +24,8 @@ import type {
   OrgMembers,
 } from './views';
 
-type Fns = Database['public']['Functions'];
+import { call } from './call';
+import { hospitalApi } from './hospital';
 
 /** Random id for idempotent retries (same id = same action, never applied twice). */
 export function newRequestId(): string {
@@ -34,22 +35,6 @@ export function newRequestId(): string {
     const r = (Math.random() * 16) | 0;
     return (ch === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   });
-}
-
-async function call<T, F extends keyof Fns>(
-  client: BaariClient,
-  fn: F,
-  args: Fns[F]['Args'],
-): Promise<T> {
-  let result;
-  try {
-    // The generated types know the arguments; results are JSON we describe in views.ts.
-    result = await client.rpc(fn as never, args as never);
-  } catch (e) {
-    throw toBaariError(e);
-  }
-  if (result.error) throw toBaariError(result.error);
-  return result.data as T;
 }
 
 /** Calls the billing Edge Function; its errors come back as `{ error: code }`. */
@@ -76,6 +61,7 @@ async function invokeBilling<T>(client: BaariClient, body: Record<string, unknow
 /** Every backend operation the apps use. Apps never call client.rpc or write tables directly. */
 export function baariApi(client: BaariClient) {
   return {
+    ...hospitalApi(client),
     // Organisation
     createOrganization: (name: string, type: OrgType, clinic: Record<string, unknown> = {}) =>
       call<{ organization_id: string; clinic_id: string }, 'create_organization'>(

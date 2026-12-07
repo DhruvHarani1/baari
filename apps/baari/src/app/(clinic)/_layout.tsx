@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import { Redirect, Stack, usePathname, useSegments } from 'expo-router';
 import { colors } from '@baari/ui';
 import { Loading } from '@/components/loading';
+import { Sidebar } from '@/components/hms/sidebar';
 import { useAuth } from '@/lib/auth';
 import { clearReturnTo, setReturnTo } from '@/lib/return-to';
 import { useT } from '@/lib/i18n';
@@ -16,6 +18,7 @@ export default function ClinicLayout() {
     if (signedIn) clearReturnTo();
   }, [signedIn]);
   const segments = useSegments();
+  const { width } = useWindowDimensions();
 
   useEffect(() => setMode('clinic'), [setMode]);
 
@@ -29,7 +32,7 @@ export default function ClinicLayout() {
   const onRegister = (segments as string[]).includes('register-clinic');
   if (me.memberships.length === 0 && !onRegister) return <Redirect href="/register-clinic" />;
 
-  return (
+  const stack = (
     <Stack
       screenOptions={{
         headerTintColor: colors.primary,
@@ -38,5 +41,14 @@ export default function ClinicLayout() {
         title: t('mode.clinic'),
       }}
     />
+  );
+  // Desk PCs: hospital navigation on the left. Not on print pages or before registration.
+  const desk = Platform.OS === 'web' && width >= 1100;
+  if (!desk || onRegister || pathname.startsWith('/print')) return stack;
+  return (
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <Sidebar />
+      <View style={{ flex: 1 }}>{stack}</View>
+    </View>
   );
 }

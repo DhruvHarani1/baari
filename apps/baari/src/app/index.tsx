@@ -14,6 +14,6 @@ export default function Index() {
   const back = peekReturnTo();
   if (back) return <Redirect href={back as never} />;
   const effectiveMode = mode ?? (me.memberships.length > 0 ? 'clinic' : 'patient');
-  if (effectiveMode === 'clinic') return <Redirect href="/queue" />;
+  if (effectiveMode === 'clinic') return <Redirect href="/hospital" />;
   return <Redirect href="/home" />;
 }

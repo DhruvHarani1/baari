@@ -284,6 +284,11 @@ export default function ClinicQueue() {
         />
       ) : null}
       <Button
+        label={`🏥 ${t('hms.home')}`}
+        variant="secondary"
+        onPress={() => router.navigate('/hospital')}
+      />
+      <Button
         label={t('common.settings')}
         variant="secondary"
         onPress={() => router.push('/settings')}

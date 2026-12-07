@@ -76,7 +76,7 @@ export default function PatientHome() {
         <ListRow title={t('patient.home.family')} onPress={() => router.push('/family')} />
         <ListRow title={t('patientSettings.title')} onPress={() => router.push('/me')} />
         {me && me.memberships.length > 0 ? (
-          <ListRow title={t('mode.switchToClinic')} onPress={() => router.replace('/queue')} />
+          <ListRow title={t('mode.switchToClinic')} onPress={() => router.replace('/hospital')} />
         ) : null}
       </View>
     </Screen>
