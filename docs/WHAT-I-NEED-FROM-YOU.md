@@ -3,198 +3,208 @@
 **You:** create accounts, pay, sign legal/KYC forms, and hand me access tokens.
 **Claude:** everything else: creating projects, configuring, deploying, building the apps, and testing.
 
-**Status (December 2026):** the app is built and tested locally (clinic mode, patient mode, TV display, billing,
-admin panel). Going live now waits only on **Part 1** below; the exact deploy steps I will run are in
-[runbooks/deploy.md](runbooks/deploy.md).
+**Status (7 December 2026):** the backend, the website and the Android build pipeline are **live**. What is left is
+mostly paperwork that only you can do (business, SMS approval, payments, Play Store). Everything below is in the order
+I suggest doing it.
 
-Until you give me access, I keep building and testing everything against a local database, so you never block the
-work. Do the steps **in the order of the parts below**. Each step says how long it takes.
+| Piece                  | Where                                                                            | State                                        |
+| ---------------------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
+| Database + backend     | Supabase `baari-prod` (real clinics) and `baari-dev` (testing), Mumbai           | ✅ live                                      |
+| Website / web app      | <https://baari-e5v.pages.dev> (redeploys automatically on every merge to `main`) | ✅ live, waits for your domain               |
+| Android app            | Expo project `@dhruv111haranis-team/baari`                                       | ✅ test builds work, Play Store needs Part 2 |
+| Login by phone OTP     | Works with test numbers on dev                                                   | ⏳ real SMS needs MSG91 + DLT (step 2.3)     |
+| Subscriptions (₹499 …) | Code ready                                                                       | ⏳ needs Razorpay (step 2.5)                 |
+| Push notifications     | Code ready                                                                       | ⏳ needs Firebase (step 1.1)                 |
+
+Test logins (dev / preview builds only): numbers `+91 99999 00001` … `00005` and `+91 99999 00009`, OTP `123456`.
 
 ---
 
 ## How to give me a token (read once)
 
 1. **Never paste a token, key or password into the chat.** Chat history is stored.
-2. When a token is ready, send me a message like **"Supabase token ready"**. I then open a **secure form** in the
+2. When a token is ready, send me a message like **"Razorpay test keys ready"**. I then open a **secure form** in the
    Claude app. Paste the token there and press **Save**.
 3. The token is stored in your Claude cloud environment, not in the chat or the code. **I never see the value.** When
    I call that service, the network proxy adds the token automatically, and only for that service's address.
 4. You can delete a token any time: at the service's website (revoke), or in Claude: session title → cloud
    environment → Edit → Network secrets.
 
-Some values are **public** (they end up inside the app anyway). Those you can paste in chat; they are marked 🟢 below.
+Some values are **public** (they end up inside the app anyway). Those you can paste in chat; they are marked 🟢.
 Secrets are marked 🔒.
 
 ---
 
-## Part 1: Do now (about 30 minutes in total)
+## Part 1: Quick things you can do today (about 15 minutes)
 
-### 1.1 Supabase (database, login, live updates): 5 min
+### 1.1 Firebase, for Android push notifications: 10 min
 
-What I do with it: create the projects (Mumbai region), apply the database, configure phone login, deploy backend
-functions, set up backups and keys.
+Without this, patients don't get the "your turn is coming" notification on Android (the website still works).
 
-1. Go to <https://supabase.com/dashboard> → sign up (use "Continue with GitHub").
-2. Create an **organization** named `Baari`, plan **Free**.
-3. Click your avatar (top right) → **Account preferences** → **Access Tokens**
-   (direct link: <https://supabase.com/dashboard/account/tokens>).
-4. **Generate new token** → name `claude-baari` → if asked for an expiry, choose the longest offered → copy it
-   (starts with `sbp_`) 🔒.
-5. Message me: **"Supabase token ready"**, then paste it in the secure form.
+1. <https://console.firebase.google.com> → **Add project** → `baari` → Analytics off → Create.
+2. **Project settings** (gear) → **Service accounts** → **Generate new private key** → a `.json` file downloads 🔒.
+3. <https://expo.dev/accounts/dhruv111haranis-team/projects/baari> → **Credentials** → Android → `in.baari.app` →
+   **FCM V1 service account key** → upload that file.
+4. Delete the downloaded file from your computer, then tell me **"Firebase uploaded"**. I rebuild the app and test a
+   notification.
 
-Later (before launch) I will ask you to add a payment card in Supabase **Billing** to move production to the Pro plan
-(~$25/month), which adds daily backups. The Free plan is enough until then.
+### 1.2 Install the Android test app: 2 min
 
-### 1.2 Cloudflare (hosts the web app and your domain): 7 min
+I send you a download link when each test build finishes (also listed at
+<https://expo.dev/accounts/dhruv111haranis-team/projects/baari/builds>). Open it on an Android phone → install (allow
+"install unknown apps" once). Sign in with a test number above. Tell me anything that looks wrong.
 
-What I do with it: create the website hosting project, deploy every update, connect the domain, set DNS and
-security settings.
+### 1.3 Old Bhu-Setu services: 3 min (if they still exist)
 
-1. Sign up at <https://dash.cloudflare.com/sign-up> (free plan).
-2. Copy your **Account ID** 🟢: Cloudflare home → any domain or "Workers & Pages" page → right side, "Account ID".
-   Paste it in chat.
-3. Create the token: avatar (top right) → **My Profile** → **API Tokens** → **Create Token** → **Create Custom Token**
-   (at the bottom) → **Get started**:
-   - Token name: `claude-baari`
-   - Permissions (use **+ Add more** for each line):
-     - Account · **Cloudflare Pages** · Edit
-     - Account · **Workers Scripts** · Edit
-     - Account · **Account Settings** · Read
-     - Zone · **Zone** · Edit
-     - Zone · **DNS** · Edit
-     - Zone · **Zone Settings** · Edit
-   - Account Resources: Include · your account
-   - Zone Resources: Include · All zones from an account · your account
-   - **Continue to summary** → **Create Token** → copy it 🔒.
-4. Message me: **"Cloudflare token ready"**.
-
-### 1.3 Expo (builds the Android app, sends app updates): 3 min
-
-What I do with it: create the app project, build Android test versions you can install, publish fixes over the air.
-
-1. Sign up at <https://expo.dev/signup>.
-2. Avatar → **Account settings** → **Access tokens** → **Create token** → name `claude-baari` → copy 🔒.
-3. Tell me your Expo **username** 🟢 in chat, then message **"Expo token ready"**.
-
-### 1.4 GitHub: 1 min
-
-Rename the repository (I am not allowed to change repository settings):
-repository page → **Settings** → **General** → Repository name: `baari` → **Rename**.
-
-### 1.5 Remove the old Bhu-Setu services: 3 min
+My Supabase token sees no old project, so it is in another account, or already gone.
 
 - Supabase: old project → **Project Settings** → **General** → bottom → **Delete project**.
-  (If you give me the Supabase token first, tell me the old project's name and I can delete it for you.)
 - Vercel: <https://vercel.com/dashboard> → old project → **Settings** → **Advanced** → **Delete Project**.
 
 ---
 
-## Part 2: Paperwork. Start this week; it takes weeks to be approved
+## Part 2: Paperwork. Start this week; approvals take days to weeks
 
-Only you can do these: they need your identity, signatures or payments.
+Only you can do these: they need your identity, signatures or payments. Tell me when each one is done.
 
-| #   | Task                                          | Why                                                                     | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --- | --------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2.1 | **Business entity**                           | Needed for GST, payments, SMS approval, Play Store organisation account | Simplest: sole proprietorship (Udyam registration, free, online). Later an LLP / Pvt Ltd for investors.                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 2.2 | **GST registration**                          | Clinics need GST invoices; mandatory to charge GST                      | <https://www.gst.gov.in> → Services → Registration → New Registration (or via a CA, ~₹1,500)                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| 2.3 | **Current bank account**                      | Payments from Razorpay                                                  | Any bank, in the business name                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 2.4 | **Domain**                                    | `app.baari.in`, links in SMS                                            | Check `baari.in`, `baari.app`, `getbaari.in`, `baari.health`. Buy at Cloudflare (Domain Registration) if it sells that ending, otherwise any registrar (GoDaddy, Namecheap). Tell me the domain 🟢 and I connect it.                                                                                                                                                                                                                                                                                                                                                     |
-| 2.5 | **SMS: MSG91 + DLT**                          | Real OTP SMS in India is illegal without DLT                            | 1) Sign up at <https://msg91.com>. 2) Register on a DLT portal (Jio <https://trueconnect.jio.com> is free; takes 2–7 days) as **Principal Entity** with your business documents. 3) Register sender ID **BAARII** (6 letters) and these templates: OTP `{#var#} is your Baari OTP. Do not share it with anyone.`; walk-in link (service-implicit) `Your token at {#var#} is {#var#}. Track it live: {#var#} - Baari`; your turn (service-implicit) `Token {#var#} at {#var#}: it's your turn. Please go in. - Baari`. 4) Add the DLT entity ID and template ID in MSG91. |
-| 2.6 | **WhatsApp Business**                         | Tracking links and "your turn" messages to walk-in patients             | 1) <https://business.facebook.com> → create a Business account → **Business verification** (needs business documents). 2) Pick a WhatsApp provider (MSG91 WhatsApp, Gupshup or Interakt) and connect a phone number that is **not** used on normal WhatsApp. I will write the message templates for you to submit.                                                                                                                                                                                                                                                       |
-| 2.7 | **Google Play developer account**             | Publishing the Android app                                              | <https://play.google.com/console/signup> → choose **Organisation** (needs a D-U-N-S number, free, ~1 week) or Personal → pay $25 once                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 2.8 | **Razorpay account**                          | Clinic subscriptions (UPI Autopay, cards)                               | <https://dashboard.razorpay.com/signup> → complete KYC with the business documents                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 2.9 | **Trademark "Baari"** (optional, recommended) | Protect the name                                                        | Search and file at <https://ipindia.gov.in> (class 9 and 44), or through a trademark agent                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+### 2.1 Business entity, GST, current bank account
 
-Tell me when each one is approved.
+Needed for GST invoices, Razorpay, SMS approval and a Play Store organisation account.
+
+- Business: simplest is a sole proprietorship (Udyam registration, free, online). Later an LLP / Pvt Ltd for investors.
+- GST: <https://www.gst.gov.in> → Services → Registration → New Registration (or via a CA, ~₹1,500).
+- Current bank account in the business name (any bank).
+
+**Give me:** nothing; just tell me "business done" (I add the GSTIN 🟢 to invoices, so paste it in chat when you have
+it).
+
+### 2.2 Domain: ~₹800–1,500 / year
+
+You said you will buy it soon. Check `baari.in`, `baari.app`, `getbaari.in`, `baari.health`.
+
+- **Easiest:** buy it inside Cloudflare (dash.cloudflare.com → **Domain Registration** → Register) if it sells that
+  ending. Then it is already in the right account and I do everything else.
+- Otherwise buy anywhere (GoDaddy, Namecheap…), then Cloudflare → **Add a site** → your domain → Free plan → copy the 2
+  nameservers Cloudflare shows into your registrar's **Nameservers** setting.
+
+**Give me:** the domain name 🟢 in chat. I then connect `app.<domain>`, switch every link (SMS, push, QR posters,
+login) to it, set up Android app links, and point the landing page at the main domain. Your Cloudflare token already
+has the right permissions.
+
+### 2.3 SMS: MSG91 + DLT (real OTP SMS): 2–7 days for approval
+
+Sending SMS in India without DLT registration is not allowed, so until this is done only the test numbers can log in.
+
+1. Sign up at <https://msg91.com>.
+2. Register on a DLT portal (Jio <https://trueconnect.jio.com> is free) as **Principal Entity** with your business
+   documents.
+3. Register sender ID **BAARII** (6 letters) and these 3 templates, word for word:
+   - OTP: `{#var#} is your Baari OTP. Do not share it with anyone.`
+   - Walk-in link (service-implicit): `Your token at {#var#} is {#var#}. Track it live: {#var#} - Baari`
+   - Your turn (service-implicit): `Token {#var#} at {#var#}: it's your turn. Please go in. - Baari`
+4. In MSG91, add the DLT entity ID and the 3 template IDs.
+
+**Give me:** you add these yourself in Supabase (because the backend reads them while running, and I never see token
+values). For **both** projects `baari-prod` and `baari-dev`: Supabase → project → **Edge Functions** → **Secrets** →
+**Add new secret**:
+
+| Name (exactly)               | Value                                    |
+| ---------------------------- | ---------------------------------------- |
+| `MSG91_AUTH_KEY` 🔒          | MSG91 → Settings → **Auth Key**          |
+| `MSG91_OTP_TEMPLATE_ID`      | MSG91 template id for the OTP            |
+| `MSG91_TEMPLATE_WALKIN_LINK` | MSG91 template id: walk-in tracking link |
+| `MSG91_TEMPLATE_YOUR_TURN`   | MSG91 template id: "your turn"           |
+
+Then tell me **"MSG91 added"**. I log in with a real number and test all three messages. The SMS sending hook is
+already connected; I set its secret myself.
+
+### 2.4 Google Play developer account: $25 once, ~1 week
+
+<https://play.google.com/console/signup> → **Organisation** (needs a D-U-N-S number, free, ~1 week) or **Personal**
+(faster, but new personal accounts must run a 14-day closed test with 12 testers before going public).
+
+**Give me:** tell me "Play account ready". Then the first upload (Google requires it by hand, once, ~20 min): I give
+you the `.aab` file, the store texts (already written: `docs/launch/play-store-listing.md`), screenshots and the
+privacy answers; you create the app and upload to **Internal testing**. After that I publish updates myself, using a
+Google service account (I send you the 8 clicks when we get there).
+
+### 2.5 Razorpay (clinic subscriptions): KYC takes a few days
+
+1. Sign up at <https://dashboard.razorpay.com/signup> and complete KYC with the business documents.
+2. You can start with **Test Mode** right away, before KYC finishes: toggle **Test Mode** at the top →
+   **Account & Settings** → **API Keys** → **Generate Test Key**.
+
+**Give me:**
+
+- Message **"Razorpay test keys ready"**: the secure form asks for a username (**Key Id**, `rzp_test_…`) and password
+  (**Key Secret** 🔒). I create the ₹499 / ₹999 plans and test a payment end to end.
+- In Supabase `baari-dev` → Edge Functions → Secrets add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` 🔒.
+- Webhook: Razorpay → **Webhooks** → **Add New Webhook** → URL
+  `https://cufkkgtxnjrxfslzopem.supabase.co/functions/v1/razorpay-webhook` (dev) → choose any long random text as the
+  secret → tick events `subscription.activated`, `subscription.charged`, `subscription.pending`,
+  `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.resumed` → also save that
+  secret in Supabase as `RAZORPAY_WEBHOOK_SECRET` 🔒.
+- After KYC: repeat with **live** keys on `baari-prod` (webhook URL
+  `https://jvxeiooqnanjhcpkkscw.supabase.co/functions/v1/razorpay-webhook`).
+
+### 2.6 WhatsApp Business (later, optional for launch)
+
+For tracking links and "your turn" messages on WhatsApp instead of SMS.
+
+1. <https://business.facebook.com> → create a Business account → **Business verification** (business documents).
+2. Choose a WhatsApp provider (MSG91 WhatsApp is simplest, same account as SMS) and connect a phone number that is
+   **not** used on normal WhatsApp.
+
+**Give me:** tell me when verified; I write the message templates for you to submit.
+
+### 2.7 Trademark "Baari" (optional, recommended)
+
+Search and file at <https://ipindia.gov.in> (classes 9 and 44), or through a trademark agent.
 
 ---
 
-## Part 3: When I ask (I will message you with the exact step)
+## Part 3: Before the first paying clinic
 
-### 3.1 Razorpay test keys (Phase 4, billing)
+| What                                        | Cost          | Why                                                                     |
+| ------------------------------------------- | ------------- | ----------------------------------------------------------------------- |
+| Supabase **Pro** for `baari-prod`           | ~$25 / month  | Free projects pause after a week without use; Pro adds daily backups    |
+| SMS / WhatsApp credits                      | pay as you go | a few hundred ₹ to start                                                |
+| Make yourself admin                         | free          | Log in once on the live site with your own number, then tell me         |
+| Sentry + PostHog (crash reports, analytics) | free tiers    | Optional; tell me when you want them and I send the 2-minute signup     |
+| Apple developer (iOS, later)                | $99 / year    | Only when we build the iOS app; iPhone users use the website until then |
 
-1. Razorpay dashboard → switch to **Test Mode** (toggle at the top).
-2. **Account & Settings** → **API Keys** → **Generate Test Key**.
-3. **Key Id** 🟢 (`rzp_test_…`): paste in chat. **Key Secret** 🔒: message **"Razorpay test keys ready"**; the form asks
-   for a username (Key Id) and password (Key Secret).
-4. I will give you a webhook URL; in Razorpay → **Webhooks** → **Add New Webhook**, paste the URL, tick the events I
-   list, and set a webhook secret (any long random text), which you also enter in step 3.2.
-
-### 3.2 Server secrets: paste into Supabase yourself (2 min each)
-
-The backend needs some secrets while it runs (for example, to send SMS). I can't copy a token from the secure form
-into Supabase, because I never see it. So you paste these directly:
-
-Supabase → project **baari-prod** (and **baari-dev**) → **Edge Functions** → **Secrets** → **Add new secret**:
-
-| Name (exactly)               | Value                                    | When                 |
-| ---------------------------- | ---------------------------------------- | -------------------- |
-| `RAZORPAY_KEY_ID`            | Razorpay Key Id                          | Phase 4              |
-| `RAZORPAY_KEY_SECRET`        | Razorpay Key Secret                      | Phase 4              |
-| `RAZORPAY_WEBHOOK_SECRET`    | the webhook secret you chose             | Phase 4              |
-| `MSG91_AUTH_KEY`             | MSG91 → Settings → **Auth Key**          | when DLT is approved |
-| `MSG91_OTP_TEMPLATE_ID`      | MSG91 template id for the OTP            | when DLT is approved |
-| `MSG91_TEMPLATE_WALKIN_LINK` | MSG91 template id: walk-in tracking link | when DLT is approved |
-| `MSG91_TEMPLATE_YOUR_TURN`   | MSG91 template id: "your turn"           | when DLT is approved |
-
-WhatsApp messages come later, through the same MSG91 account, once Meta approves the templates.
-
-Then tell me "added X". I check that it works without reading the value.
-
-### 3.3 Firebase (Android push notifications): 10 min, Phase 3
-
-1. <https://console.firebase.google.com> → **Add project** → `baari` → Analytics off → Create.
-2. **Project settings** (gear) → **Service accounts** → **Generate new private key** → a `.json` file downloads 🔒.
-3. <https://expo.dev> → project `baari` → **Credentials** → Android → **FCM V1 service account key** → upload that file.
-4. Tell me "Firebase uploaded". Delete the downloaded file from your computer afterwards.
-
-### 3.4 Google Play: first upload (Phase 5, about 20 min, once)
-
-Google requires the **very first** upload of a new app to be done by hand. I will give you the `.aab` file and the
-store texts, screenshots and privacy answers. You: Play Console → **Create app** → fill in what I give you → upload
-the file to **Internal testing**. After that, I publish every update automatically. For that I need a Google
-service account; I will send the 8 clicks when we get there.
-
-### 3.5 Sentry and PostHog (crash reports, usage analytics): 5 min, any time
-
-- <https://sentry.io> → create organisation → **Create project** → React Native → name `baari` → copy the **DSN** 🟢 →
-  paste in chat.
-- <https://posthog.com> → sign up (choose **EU** cloud) → copy the **Project API key** 🟢 (`phc_…`) → paste in chat.
-
-### 3.6 Payments you will be asked for
-
-| What                         | Cost                                     | When                           |
-| ---------------------------- | ---------------------------------------- | ------------------------------ |
-| Domain                       | ~₹800–1,500 / year                       | Part 2                         |
-| Google Play                  | $25 once                                 | Part 2                         |
-| Supabase Pro (production)    | ~$25 / month                             | before the first paying clinic |
-| SMS / WhatsApp credits       | pay as you go (a few hundred ₹ to start) | when DLT / Meta are approved   |
-| Apple developer (iOS, later) | $99 / year                               | only when we build the iOS app |
+To upgrade Supabase: <https://supabase.com/dashboard/org/ddnkotvazzpludjoqxim/billing> → add a card → **Pro**. Tell
+me when done.
 
 ---
 
-## What I will do on my own (no action from you)
+## What I do on my own (no action from you)
 
-- Create and configure Supabase projects (dev, prod), apply all database changes, phone login, live updates.
-- Build every screen of the app (patient mode, clinic mode, TV display, admin panel) for Android and web.
-- Deploy the web app to Cloudflare at `app.<your-domain>` and keep it updated.
-- Build Android test versions (you install them from a link) and send over-the-air updates.
-- Create Razorpay plans and handle subscriptions, invoices and webhooks.
-- Write the Play Store listing, privacy answers, Hindi/English texts, message templates, and the clinic onboarding
-  guide.
-- Tests, security checks, backups and monitoring setup.
+- Keep the database, backend and website updated (every merge to `main` redeploys the website).
+- Build Android test versions and send you the install link; publish updates once Play is set up.
+- Connect your domain and switch every link to it as soon as you tell me the name.
+- Create Razorpay plans, test payments, invoices and webhooks once the keys exist.
+- Test real SMS once MSG91 is added; test push once Firebase is uploaded.
+- Play Store listing, privacy answers, screenshots, Hindi/English texts, onboarding guide, message templates.
 
 ## Progress checklist
 
-- [x] 1.1 Supabase token (projects baari-dev and baari-prod created 2026-12-06)
-- [ ] 1.2 Cloudflare token + Account ID
-- [ ] 1.3 Expo token + username
-- [ ] 1.4 GitHub repository renamed to `baari`
-- [ ] 1.5 Old Bhu-Setu Supabase and Vercel projects deleted
-- [ ] 2.1–2.3 Business, GST, bank account
-- [ ] 2.4 Domain bought
-- [ ] 2.5 MSG91 + DLT approved
-- [ ] 2.6 WhatsApp / Meta verified
-- [ ] 2.7 Google Play account
-- [ ] 2.8 Razorpay KYC
-- [ ] 3.x As requested
+**Done**
+
+- [x] Supabase token: projects `baari-dev` and `baari-prod` live (2026-12-06)
+- [x] Cloudflare token + Account ID: website live at <https://baari-e5v.pages.dev> (2026-12-07)
+- [x] GitHub connected to Cloudflare; repository renamed to `baari` (2026-12-07)
+- [x] Expo token: project `@dhruv111haranis-team/baari`, first Android test build (2026-12-07)
+
+**Your next steps**
+
+- [ ] 1.1 Firebase key uploaded to Expo (push notifications)
+- [ ] 1.2 Test app installed and tried
+- [ ] 1.3 Old Bhu-Setu Supabase / Vercel projects deleted (if any)
+- [ ] 2.1 Business, GST, bank account
+- [ ] 2.2 Domain bought → tell me the name
+- [ ] 2.3 MSG91 + DLT approved → secrets added in Supabase
+- [ ] 2.4 Google Play account
+- [ ] 2.5 Razorpay test keys → later KYC + live keys
+- [ ] 2.6 WhatsApp / Meta verified (optional)
+- [ ] Part 3 Supabase Pro before the first paying clinic

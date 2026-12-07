@@ -95,10 +95,14 @@ pushes to other branches build a preview (`https://<branch>.baari-e5v.pages.dev`
 
 ## 3. Android app (EAS)
 
-1. `npx eas-cli init` (creates the Expo project and writes `extra.eas.projectId` into `app.json`;
-   push notifications start working once this exists).
-2. Environment variables in Expo (`eas env:create`): `EXPO_PUBLIC_SUPABASE_URL`,
-   `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_APP_URL` for `preview` and `production`.
+Set up 2026-12-07: Expo project `@dhruv111haranis-team/baari` (ID in `app.json` `extra.eas.projectId`),
+Android signing keystore generated and held by EAS (Expo → Credentials). Builds pin Node and pnpm in
+`eas.json` `build.base` (keep pnpm equal to the root `packageManager`).
+
+1. Variables (`eas env:create … --visibility plaintext`, public values only): `EXPO_PUBLIC_SUPABASE_URL`,
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY` = **baari-dev** for `development` and `preview`, **baari-prod** for
+   `production`; `EXPO_PUBLIC_APP_URL` = `https://baari-e5v.pages.dev` until the domain exists.
+2. From `apps/baari` with `EXPO_TOKEN` set: `npx eas-cli build -p android --profile preview --non-interactive`.
 3. Push: upload the Firebase service-account key for FCM v1 in Expo → Credentials **(founder)**.
 4. Builds: `eas build -p android --profile preview` (APK for testers),
    `eas build -p android --profile production` (AAB for Play).
