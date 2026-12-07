@@ -43,7 +43,7 @@ export default function PrintLabReport() {
               <Table
                 columns={[
                   { label: t('lab.paramName'), flex: 2 },
-                  { label: t('lab.result'), flex: 1, align: 'right' },
+                  { label: t('lab.result'), flex: 1 },
                   { label: t('lab.unit'), flex: 0.8 },
                   { label: t('lab.refRange'), flex: 1.4 },
                 ]}

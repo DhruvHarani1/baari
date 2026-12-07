@@ -356,6 +356,7 @@ export const hospitalEn = {
   'pharmacy.sold': 'Sale complete: {bill}',
   'pharmacy.fromRx': 'From prescription {no}',
   'pharmacy.notInList': 'Not in pharmacy list',
+  'pharmacy.outOfStock': 'Out of stock — receive stock first',
 
   // Laboratory
   'lab.title': 'Laboratory',

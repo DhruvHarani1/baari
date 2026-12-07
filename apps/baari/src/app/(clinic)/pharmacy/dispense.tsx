@@ -213,7 +213,11 @@ function DispenseForm({
           <ListRow
             key={m.id}
             title={`${m.name}${m.strength ? ` ${m.strength}` : ''}`}
-            subtitle={`${t('pharmacy.inStock', { count: m.stock })} · ${inr(price(m))}${m.generic_name ? ` · ${m.generic_name}` : ''}`}
+            subtitle={
+              m.stock > 0
+                ? `${t('pharmacy.inStock', { count: m.stock })} · ${inr(price(m))}${m.generic_name ? ` · ${m.generic_name}` : ''}`
+                : t('pharmacy.outOfStock')
+            }
             onPress={m.stock > 0 ? () => add(m) : undefined}
           />
         ))}

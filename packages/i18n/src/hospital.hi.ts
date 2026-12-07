@@ -349,6 +349,7 @@ export const hospitalHi: Record<keyof typeof hospitalEn, string> = {
   'pharmacy.sold': 'बिक्री पूरी: {bill}',
   'pharmacy.fromRx': 'पर्चा {no} से',
   'pharmacy.notInList': 'फ़ार्मेसी लिस्ट में नहीं',
+  'pharmacy.outOfStock': 'स्टॉक खत्म — पहले स्टॉक जोड़ें',
 
   'lab.title': 'लैब',
   'lab.newOrder': '+ नया लैब ऑर्डर',

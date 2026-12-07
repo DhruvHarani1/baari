@@ -147,7 +147,7 @@ export default function HospitalHome() {
       <Stack.Screen options={{ title: activeClinic.name }} />
       <SubscriptionBanner />
       <View>
-        <AppText variant="title">{t('hms.greeting', { name: myName.split(' ')[0] ?? '' })}</AppText>
+        <AppText variant="title">{t('hms.greeting', { name: firstName(myName) })}</AppText>
         <AppText color="textMuted">
           {t('hms.today', { date: fmtDate(today) })} · {t(`role.${role}` as MessageKey)}
         </AppText>
@@ -218,3 +218,12 @@ const styles = StyleSheet.create({
   barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   bar: { width: '70%', backgroundColor: colors.primarySoft, borderRadius: radius.sm },
 });
+
+/** "Dr. Anil Sharma" → "Dr. Anil"; "Pooja (Reception)" → "Pooja". */
+function firstName(full: string): string {
+  const words = full.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  return /^(dr|mr|mrs|ms|prof)\.?$/i.test(words[0]!) && words[1]
+    ? `${words[0]} ${words[1]}`
+    : words[0]!;
+}
