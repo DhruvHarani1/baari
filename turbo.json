@@ -4,7 +4,7 @@
     "typecheck": { "dependsOn": ["^typecheck"], "outputs": [] },
     "lint": { "outputs": [] },
     "test": { "outputs": [] },
-    "build:web": { "dependsOn": ["^typecheck"], "outputs": ["dist/**"] },
+    "build:web": { "dependsOn": ["^typecheck"], "env": ["EXPO_PUBLIC_*"], "outputs": ["dist/**"] },
     "dev": { "cache": false, "persistent": true }
   }
 }

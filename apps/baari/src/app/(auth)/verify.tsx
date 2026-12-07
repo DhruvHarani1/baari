@@ -1,26 +1,27 @@
 import { useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { maskPhone } from '@baari/core';
+import { maskEmail, maskPhone } from '@baari/core';
 import { AppText, Banner, Button, Screen, TextField } from '@baari/ui';
-import { useAuth } from '@/lib/auth';
+import { useAuth, type OtpTarget } from '@/lib/auth';
 import { useErrorText } from '@/lib/errors';
 import { useT } from '@/lib/i18n';
 
 export default function Verify() {
   const t = useT();
   const errorText = useErrorText();
-  const { phone } = useLocalSearchParams<{ phone: string }>();
+  const { phone, email } = useLocalSearchParams<{ phone?: string; email?: string }>();
+  const target: OtpTarget | null = email ? { email } : phone ? { phone } : null;
   const { verifyOtp, sendOtp } = useAuth();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const submit = async (value = code) => {
-    if (value.length !== 6 || !phone) return;
+    if (value.length !== 6 || !target) return;
     setBusy(true);
     setError(null);
     try {
-      await verifyOtp(phone, value);
+      await verifyOtp(target, value);
       router.replace('/');
     } catch (e) {
       const text = errorText(e);
@@ -30,14 +31,17 @@ export default function Verify() {
     }
   };
 
+  const title = email ? t('auth.otp.titleEmail') : t('auth.otp.title');
   return (
     <Screen>
-      <Stack.Screen options={{ title: t('auth.otp.title') }} />
+      <Stack.Screen options={{ title }} />
       <AppText color="textMuted">
-        {t('auth.otp.sentTo', { phone: phone ? maskPhone(phone) : '' })}
+        {email
+          ? t('auth.otp.sentToEmail', { email: maskEmail(email) })
+          : t('auth.otp.sentTo', { phone: phone ? maskPhone(phone) : '' })}
       </AppText>
       <TextField
-        label={t('auth.otp.title')}
+        label={title}
         value={code}
         onChangeText={(v) => {
           const digits = v.replace(/\D/g, '').slice(0, 6);
@@ -45,7 +49,7 @@ export default function Verify() {
           if (digits.length === 6) void submit(digits);
         }}
         keyboardType="number-pad"
-        autoComplete="sms-otp"
+        autoComplete={email ? 'one-time-code' : 'sms-otp'}
         maxLength={6}
         autoFocus
         large
@@ -60,9 +64,13 @@ export default function Verify() {
       <Button
         label={t('auth.otp.resend')}
         variant="ghost"
-        onPress={() => phone && sendOtp(phone).catch((e) => setError(errorText(e)))}
+        onPress={() => target && sendOtp(target).catch((e) => setError(errorText(e)))}
       />
-      <Button label={t('auth.otp.changeNumber')} variant="ghost" onPress={() => router.back()} />
+      <Button
+        label={email ? t('auth.otp.changeEmail') : t('auth.otp.changeNumber')}
+        variant="ghost"
+        onPress={() => router.back()}
+      />
     </Screen>
   );
 }

@@ -21,6 +21,8 @@ export const BACKEND_ERROR_CODES = [
   'nothing_to_undo',
   'organization_limit_reached',
   'owner_must_transfer',
+  'payment_reference_used',
+  'payments_not_configured',
   'organization_not_found',
   'organization_suspended',
   'person_not_found',
@@ -36,6 +38,7 @@ export const BACKEND_ERROR_CODES = [
   'token_not_cancellable',
   'token_not_found',
   'token_not_today',
+  'too_many_pending_payments',
   'undo_expired',
   'version_conflict',
 ] as const;

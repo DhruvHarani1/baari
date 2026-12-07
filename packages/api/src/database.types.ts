@@ -430,32 +430,35 @@ export type Database = {
         Row: {
           accepted_at: string | null;
           created_at: string;
+          email: string | null;
           expires_at: string;
           id: string;
           invited_by: string;
           organization_id: string;
-          phone: string;
+          phone: string | null;
           role: Database['public']['Enums']['member_role'];
         };
         ComputedFields: never;
         Insert: {
           accepted_at?: string | null;
           created_at?: string;
+          email?: string | null;
           expires_at?: string;
           id?: string;
           invited_by: string;
           organization_id: string;
-          phone: string;
+          phone?: string | null;
           role: Database['public']['Enums']['member_role'];
         };
         Update: {
           accepted_at?: string | null;
           created_at?: string;
+          email?: string | null;
           expires_at?: string;
           id?: string;
           invited_by?: string;
           organization_id?: string;
-          phone?: string;
+          phone?: string | null;
           role?: Database['public']['Enums']['member_role'];
         };
         Relationships: [
@@ -490,6 +493,97 @@ export type Database = {
           last_no?: number;
         };
         Relationships: [];
+      };
+      manual_payments: {
+        Row: {
+          amount_paise: number;
+          billing_interval: string;
+          created_at: string;
+          id: string;
+          organization_id: string;
+          paid_until: string | null;
+          payment_id: string | null;
+          plan_id: string;
+          reference: string;
+          review_note: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          status: Database['public']['Enums']['manual_payment_status'];
+          submitted_by: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise: number;
+          billing_interval: string;
+          created_at?: string;
+          id?: string;
+          organization_id: string;
+          paid_until?: string | null;
+          payment_id?: string | null;
+          plan_id: string;
+          reference: string;
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database['public']['Enums']['manual_payment_status'];
+          submitted_by: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paise?: number;
+          billing_interval?: string;
+          created_at?: string;
+          id?: string;
+          organization_id?: string;
+          paid_until?: string | null;
+          payment_id?: string | null;
+          plan_id?: string;
+          reference?: string;
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          status?: Database['public']['Enums']['manual_payment_status'];
+          submitted_by?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'manual_payments_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'manual_payments_payment_id_fkey';
+            columns: ['payment_id'];
+            isOneToOne: false;
+            referencedRelation: 'payments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'manual_payments_plan_id_fkey';
+            columns: ['plan_id'];
+            isOneToOne: false;
+            referencedRelation: 'plans';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'manual_payments_reviewed_by_fkey';
+            columns: ['reviewed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'manual_payments_submitted_by_fkey';
+            columns: ['submitted_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       memberships: {
         Row: {
@@ -862,6 +956,36 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      platform_settings: {
+        Row: {
+          key: string;
+          updated_at: string;
+          updated_by: string | null;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value: NonNullable<Json>;
+        };
+        Update: {
+          key?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'platform_settings_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       profiles: {
         Row: {
@@ -1336,6 +1460,11 @@ export type Database = {
         Returns: Json;
       };
       admin_clinic_overview: { Args: { p_clinic: string }; Returns: Json };
+      admin_get_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_list_manual_payments: {
+        Args: { p_status?: Database['public']['Enums']['manual_payment_status'] };
+        Returns: Json;
+      };
       admin_list_organizations: {
         Args: { p_search?: string; p_status?: Database['public']['Enums']['org_status'] };
         Returns: Json;
@@ -1345,6 +1474,11 @@ export type Database = {
         Args: { p_note: string; p_org: string; p_plan_code: string; p_until: string };
         Returns: undefined;
       };
+      admin_review_manual_payment: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string };
+        Returns: Json;
+      };
+      admin_set_upi: { Args: { p_payee: string; p_vpa: string }; Returns: undefined };
       billing_apply_event: {
         Args: { p_event: string; p_event_id: string; p_payment?: Json; p_subscription: Json };
         Returns: boolean;
@@ -1352,6 +1486,10 @@ export type Database = {
       billing_attach_subscription: {
         Args: { p_org: string; p_razorpay_subscription_id: string };
         Returns: undefined;
+      };
+      billing_claim_upi: {
+        Args: { p_interval: string; p_org: string; p_plan_code: string; p_reference: string };
+        Returns: string;
       };
       billing_mark_cancelling: { Args: { p_org: string }; Returns: undefined };
       billing_prepare: {
@@ -1401,6 +1539,14 @@ export type Database = {
         };
         Returns: string;
       };
+      invite_member_by_email: {
+        Args: {
+          p_email: string;
+          p_org: string;
+          p_role: Database['public']['Enums']['member_role'];
+        };
+        Returns: string;
+      };
       mark_arrived: { Args: { p_token_id: string }; Returns: Json };
       open_today_queue: { Args: { p_session_id: string }; Returns: Json };
       pause_queue: { Args: { p_message?: string; p_queue_id: string }; Returns: Json };
@@ -1423,6 +1569,7 @@ export type Database = {
     Enums: {
       calling_mode: 'arrived_only' | 'strict';
       exception_type: 'closed' | 'custom_hours';
+      manual_payment_status: 'pending' | 'approved' | 'rejected';
       member_role: 'owner' | 'doctor' | 'receptionist';
       membership_status: 'invited' | 'active' | 'removed';
       notification_channel: 'push' | 'sms' | 'whatsapp';
@@ -1559,6 +1706,7 @@ export const Constants = {
     Enums: {
       calling_mode: ['arrived_only', 'strict'],
       exception_type: ['closed', 'custom_hours'],
+      manual_payment_status: ['pending', 'approved', 'rejected'],
       member_role: ['owner', 'doctor', 'receptionist'],
       membership_status: ['invited', 'active', 'removed'],
       notification_channel: ['push', 'sms', 'whatsapp'],

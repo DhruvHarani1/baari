@@ -128,8 +128,15 @@ export interface OrgMembers {
     status: Database['public']['Enums']['membership_status'];
     name: string | null;
     phone: string | null;
+    email: string | null;
   }[];
-  invites: { invite_id: string; role: MemberRole; phone: string; expires_at: string }[];
+  invites: {
+    invite_id: string;
+    role: MemberRole;
+    phone: string | null;
+    email: string | null;
+    expires_at: string;
+  }[];
 }
 
 export type OrgStatus = Database['public']['Enums']['org_status'];
@@ -158,6 +165,10 @@ export interface BillingView {
   cancel_at_period_end: boolean;
   has_razorpay: boolean;
   pending_plan_code: string | null;
+  /** "manual": pay by UPI and an admin confirms; "razorpay": online subscription. */
+  payment_mode: PaymentMode;
+  /** Where to pay in manual mode; null until the founder sets a UPI ID. */
+  upi: { vpa: string; payee: string } | null;
   plans: PlanView[];
   payments: {
     amount_paise: number;
@@ -166,6 +177,45 @@ export interface BillingView {
     invoice_number: string | null;
     paid_at: string | null;
   }[];
+  upi_claims: UpiClaim[];
+}
+
+export type PaymentMode = 'manual' | 'razorpay';
+export type ManualPaymentStatus = Database['public']['Enums']['manual_payment_status'];
+
+export interface UpiClaim {
+  id: string;
+  plan_code: string;
+  billing_interval: 'monthly' | 'yearly';
+  amount_paise: number;
+  reference: string;
+  status: ManualPaymentStatus;
+  review_note: string | null;
+  created_at: string;
+  paid_until: string | null;
+}
+
+export interface AdminManualPayment {
+  id: string;
+  organization_id: string;
+  organization_name: string;
+  plan_code: string;
+  plan_name: string;
+  billing_interval: 'monthly' | 'yearly';
+  amount_paise: number;
+  reference: string;
+  status: ManualPaymentStatus;
+  submitted_by_name: string | null;
+  submitted_by_email: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+  review_note: string | null;
+  paid_until: string | null;
+}
+
+export interface PlatformSettings {
+  payment_mode: PaymentMode;
+  upi: { vpa: string | null; payee: string | null };
 }
 
 export interface AdminOrganization {
@@ -177,6 +227,7 @@ export interface AdminOrganization {
   verified_at: string | null;
   owner_name: string | null;
   owner_phone: string | null;
+  owner_email: string | null;
   clinics: { clinic_id: string; name: string; city: string | null; slug: string }[];
   doctors: {
     name: string;
@@ -210,6 +261,7 @@ export interface AdminMetrics {
   organizations: Record<string, number> | null;
   subscriptions: Record<string, number> | null;
   paying: number;
+  pending_upi_payments: number;
   mrr_paise: number;
   tokens_today: number;
   tokens_7d: number;

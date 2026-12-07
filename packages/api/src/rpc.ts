@@ -4,8 +4,11 @@ import { BaariError, isErrorCode, toBaariError } from './errors';
 import type {
   AdminClinicOverview,
   AdminMetrics,
+  AdminManualPayment,
   AdminOrganization,
   BillingView,
+  ManualPaymentStatus,
+  PlatformSettings,
   DisplayView,
   ReportRow,
   OrgStatus,
@@ -90,6 +93,12 @@ export function baariApi(client: BaariClient) {
         p_phone: phone,
         p_role: role,
       }),
+    inviteMemberByEmail: (orgId: string, email: string, role: Exclude<MemberRole, 'owner'>) =>
+      call<string, 'invite_member_by_email'>(client, 'invite_member_by_email', {
+        p_org: orgId,
+        p_email: email,
+        p_role: role,
+      }),
     getOrgMembers: (orgId: string) =>
       call<OrgMembers, 'get_org_members'>(client, 'get_org_members', { p_org: orgId }),
     acceptMyInvites: () => call<number, 'accept_my_invites'>(client, 'accept_my_invites', {}),
@@ -157,6 +166,19 @@ export function baariApi(client: BaariClient) {
       }),
     cancelSubscription: (orgId: string) =>
       invokeBilling<{ ok: true }>(client, { action: 'cancel', organization_id: orgId }),
+    /** Manual mode: the owner reports a UPI payment; an admin confirms it. */
+    claimUpiPayment: (
+      orgId: string,
+      planCode: string,
+      interval: 'monthly' | 'yearly',
+      reference: string,
+    ) =>
+      call<string, 'billing_claim_upi'>(client, 'billing_claim_upi', {
+        p_org: orgId,
+        p_plan_code: planCode,
+        p_interval: interval,
+        p_reference: reference,
+      }),
 
     // Platform admin
     adminListOrganizations: (status: OrgStatus | null, search: string | null) =>
@@ -185,6 +207,22 @@ export function baariApi(client: BaariClient) {
       call<AdminClinicOverview | null, 'admin_clinic_overview'>(client, 'admin_clinic_overview', {
         p_clinic: clinicId,
       }),
+    adminListManualPayments: (status: ManualPaymentStatus = 'pending') =>
+      call<AdminManualPayment[], 'admin_list_manual_payments'>(
+        client,
+        'admin_list_manual_payments',
+        { p_status: status },
+      ),
+    adminReviewManualPayment: (id: string, approve: boolean, note?: string) =>
+      call<{ status: ManualPaymentStatus; paid_until?: string }, 'admin_review_manual_payment'>(
+        client,
+        'admin_review_manual_payment',
+        { p_id: id, p_approve: approve, p_note: note },
+      ),
+    adminGetSettings: () =>
+      call<PlatformSettings, 'admin_get_settings'>(client, 'admin_get_settings', {}),
+    adminSetUpi: (vpa: string, payee: string) =>
+      call<void, 'admin_set_upi'>(client, 'admin_set_upi', { p_vpa: vpa, p_payee: payee }),
     adminMetrics: () => call<AdminMetrics, 'admin_metrics'>(client, 'admin_metrics', {}),
     getPublicTokenStatus: (code: string) =>
       call<TokenStatusView | null, 'get_public_token_status'>(client, 'get_public_token_status', {

@@ -8,6 +8,7 @@ import { SessionForm } from '@/components/session-form';
 import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/backend';
 import { useErrorText } from '@/lib/errors';
+import { LOGIN_METHOD } from '@/lib/features';
 import { useT } from '@/lib/i18n';
 
 type Step = 'clinic' | 'doctor' | 'timings';
@@ -121,7 +122,7 @@ export default function RegisterClinic() {
           {error ? <Banner tone="danger">{error}</Banner> : null}
           <Button label={t('clinic.register.submit')} onPress={submitClinic} loading={busy} />
           <AppText variant="caption" color="textMuted">
-            {t('clinic.register.join')}
+            {LOGIN_METHOD === 'email' ? t('clinic.register.joinEmail') : t('clinic.register.join')}
           </AppText>
         </>
       ) : null}

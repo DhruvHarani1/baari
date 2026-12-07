@@ -21,6 +21,8 @@ export interface TextFieldProps {
   error?: string | null;
   keyboardType?: KeyboardTypeOptions;
   autoComplete?: TextInputProps['autoComplete'];
+  autoCapitalize?: TextInputProps['autoCapitalize'];
+  autoCorrect?: boolean;
   maxLength?: number;
   autoFocus?: boolean;
   onSubmitEditing?: () => void;

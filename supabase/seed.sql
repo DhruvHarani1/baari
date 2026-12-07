@@ -4,19 +4,22 @@
 --   +91 99999 00003  Patient (with a family member)
 --   +91 99999 00009  Baari platform admin (web: /admin)
 
-insert into auth.users (id, instance_id, aud, role, phone, phone_confirmed_at, created_at, updated_at,
+insert into auth.users (id, instance_id, aud, role, phone, phone_confirmed_at, email, email_confirmed_at,
+  created_at, updated_at,
   confirmation_token, recovery_token, email_change_token_new, email_change, phone_change,
   phone_change_token, email_change_token_current, reauthentication_token,
   raw_app_meta_data, raw_user_meta_data)
-select id::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', phone, now(), now(), now(),
-  '', '', '', '', '', '', '', '', '{"provider":"phone","providers":["phone"]}', '{}'
+select id::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', phone, now(),
+  email, now(), now(), now(),
+  '', '', '', '', '', '', '', '', '{"provider":"phone","providers":["phone","email"]}', '{}'
 from (values
-  ('11111111-1111-1111-1111-111111111111', '919999900001'),
-  ('22222222-2222-2222-2222-222222222222', '919999900002'),
-  ('33333333-3333-3333-3333-333333333333', '919999900003'),
-  ('66666666-6666-6666-6666-666666666666', '919999900006'),
-  ('99999999-9999-9999-9999-999999999999', '919999900009')
-) as u(id, phone);
+  -- Local logins: phone OTP 123456 (config.jsonc test_otp) or email code from Mailpit (:54324).
+  ('11111111-1111-1111-1111-111111111111', '919999900001', 'doctor@demo.baari.test'),
+  ('22222222-2222-2222-2222-222222222222', '919999900002', 'reception@demo.baari.test'),
+  ('33333333-3333-3333-3333-333333333333', '919999900003', 'patient@demo.baari.test'),
+  ('66666666-6666-6666-6666-666666666666', '919999900006', 'neha@demo.baari.test'),
+  ('99999999-9999-9999-9999-999999999999', '919999900009', 'admin@demo.baari.test')
+) as u(id, phone, email);
 
 update public.profiles set full_name = 'Dr. Anil Sharma' where id = '11111111-1111-1111-1111-111111111111';
 update public.profiles set full_name = 'Pooja (Reception)' where id = '22222222-2222-2222-2222-222222222222';

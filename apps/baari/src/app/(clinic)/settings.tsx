@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router, Stack } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { normalizeIndianMobile } from '@baari/core';
+import { normalizeEmail, normalizeIndianMobile } from '@baari/core';
 import { toBaariError, type Tables } from '@baari/api';
 import {
   AppText,
@@ -20,6 +20,7 @@ import { useAuth } from '@/lib/auth';
 import { api, supabase } from '@/lib/backend';
 import { useClinicDoctors } from '@/lib/clinic-data';
 import { useErrorText } from '@/lib/errors';
+import { LOGIN_METHOD } from '@/lib/features';
 import type { MessageKey } from '@baari/i18n';
 import { useT } from '@/lib/i18n';
 import { clinicLink } from '@/lib/links';
@@ -163,8 +164,8 @@ export default function ClinicSettings() {
             {(members.data?.members ?? []).map((m) => (
               <ListRow
                 key={m.membership_id}
-                title={m.name ?? m.phone ?? ''}
-                subtitle={`${t(`role.${m.role}`)} · ${m.phone ?? ''}`}
+                title={m.name ?? m.email ?? m.phone ?? ''}
+                subtitle={[t(`role.${m.role}`), m.email ?? m.phone].filter(Boolean).join(' · ')}
                 right={
                   m.role === 'owner' ? (
                     <Badge label={t('role.owner')} />
@@ -184,15 +185,31 @@ export default function ClinicSettings() {
               <AppText variant="label">{t('settings.pendingInvites')}</AppText>
             ) : null}
             {(members.data?.invites ?? []).map((i) => (
-              <ListRow key={i.invite_id} title={i.phone} subtitle={t(`role.${i.role}`)} />
+              <ListRow
+                key={i.invite_id}
+                title={i.email ?? i.phone ?? ''}
+                subtitle={t(`role.${i.role}`)}
+              />
             ))}
-            <TextField
-              label={t('settings.invitePhone')}
-              value={invitePhone}
-              onChangeText={setInvitePhone}
-              keyboardType="phone-pad"
-              maxLength={16}
-            />
+            {LOGIN_METHOD === 'email' ? (
+              <TextField
+                label={t('settings.inviteEmail')}
+                value={invitePhone}
+                onChangeText={setInvitePhone}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                maxLength={254}
+              />
+            ) : (
+              <TextField
+                label={t('settings.invitePhone')}
+                value={invitePhone}
+                onChangeText={setInvitePhone}
+                keyboardType="phone-pad"
+                maxLength={16}
+              />
+            )}
             <ChipGroup
               label={t('settings.inviteRole')}
               options={[
@@ -205,6 +222,14 @@ export default function ClinicSettings() {
             <Button
               label={t('settings.invite')}
               onPress={() => {
+                if (LOGIN_METHOD === 'email') {
+                  const email = normalizeEmail(invitePhone);
+                  if (!email) return setError(t('auth.email.invalid'));
+                  return void act(async () => {
+                    await api.inviteMemberByEmail(orgId, email, inviteRole);
+                    setInvitePhone('');
+                  }, t('settings.inviteSentEmail'));
+                }
                 const e164 = normalizeIndianMobile(invitePhone);
                 if (!e164) return setError(t('auth.phone.invalid'));
                 void act(async () => {

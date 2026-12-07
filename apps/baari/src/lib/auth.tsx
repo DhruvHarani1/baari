@@ -33,6 +33,9 @@ export interface Membership {
   };
 }
 
+/** Where the sign-in code goes: an email (current) or an Indian mobile in E.164 (after DLT). */
+export type OtpTarget = { email: string } | { phone: string };
+
 export interface Me {
   profile: Tables<'profiles'>;
   people: Tables<'patient_people'>[];
@@ -46,8 +49,8 @@ interface AuthContextValue {
   me: Me | null;
   meLoading: boolean;
   refreshMe: () => Promise<void>;
-  sendOtp: (phoneE164: string) => Promise<void>;
-  verifyOtp: (phoneE164: string, code: string) => Promise<void>;
+  sendOtp: (target: OtpTarget) => Promise<void>;
+  verifyOtp: (target: OtpTarget, code: string) => Promise<void>;
   signOut: () => Promise<void>;
   /** Last chosen mode; null until the user picks one (staff then default to clinic). */
   mode: 'patient' | 'clinic' | null;
@@ -112,16 +115,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await queryClient.invalidateQueries({ queryKey: ['me'] });
   }, [queryClient]);
 
-  const sendOtp = useCallback(async (phone: string) => {
-    const { error } = await supabase.auth.signInWithOtp({ phone });
+  const sendOtp = useCallback(async (target: OtpTarget) => {
+    const { error } = await supabase.auth.signInWithOtp(
+      'email' in target ? { email: target.email, options: { shouldCreateUser: true } } : target,
+    );
     if (error) throw toBaariError(error);
   }, []);
 
   const verifyOtp = useCallback(
-    async (phone: string, code: string) => {
-      const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'sms' });
+    async (target: OtpTarget, code: string) => {
+      const { error } = await supabase.auth.verifyOtp(
+        'email' in target
+          ? { email: target.email, token: code, type: 'email' }
+          : { phone: target.phone, token: code, type: 'sms' },
+      );
       if (error) throw toBaariError(error);
-      // Staff invited by phone become members on first sign-in.
+      // Staff invited by email or phone become members on first sign-in.
       await api.acceptMyInvites().catch(() => 0);
       await refreshMe();
     },

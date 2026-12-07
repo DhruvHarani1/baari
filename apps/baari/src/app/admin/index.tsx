@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Redirect, Stack } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AdminOrganization, OrgStatus } from '@baari/api';
+import type { AdminManualPayment, AdminOrganization, OrgStatus } from '@baari/api';
 import type { MessageKey } from '@baari/i18n';
 import {
   AppText,
@@ -91,6 +91,9 @@ export default function Admin() {
         </AppText>
       ) : null}
 
+      <UpiPayments />
+      <UpiSettings />
+
       <View style={styles.filters}>
         <ChipGroup
           options={[
@@ -123,6 +126,169 @@ export default function Admin() {
         <OverrideSheet org={overrideOrg} onClose={() => setOverrideOrg(null)} />
       ) : null}
     </Screen>
+  );
+}
+
+/** UPI payments reported by clinic owners, waiting for the founder to check the bank and confirm. */
+function UpiPayments() {
+  const t = useT();
+  const errorText = useErrorText();
+  const queryClient = useQueryClient();
+  const [rejecting, setRejecting] = useState<AdminManualPayment | null>(null);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const list = useQuery({
+    queryKey: ['admin-upi-payments'],
+    queryFn: () => api.adminListManualPayments('pending'),
+    refetchInterval: 60_000,
+  });
+
+  async function review(p: AdminManualPayment, approve: boolean, reason?: string) {
+    setBusy(p.id);
+    setMessage(null);
+    try {
+      const r = await api.adminReviewManualPayment(p.id, approve, reason);
+      setMessage({
+        tone: 'success',
+        text: r.paid_until
+          ? t('admin.payments.approved', { date: shortDate(r.paid_until) })
+          : t('common.saved'),
+      });
+      setRejecting(null);
+      setNote('');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin-upi-payments'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-orgs'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-metrics'] }),
+      ]);
+    } catch (e) {
+      setMessage({ tone: 'danger', text: errorText(e) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (!list.data?.length && !message) return null;
+  return (
+    <>
+      <SectionTitle>{t('admin.payments.title')}</SectionTitle>
+      {message ? <Banner tone={message.tone}>{message.text}</Banner> : null}
+      {list.data?.length ? (
+        <AppText color="textMuted">{t('admin.payments.checkHint')}</AppText>
+      ) : null}
+      {list.data?.map((p) => (
+        <Card key={p.id}>
+          <AppText variant="heading">
+            {t('admin.payments.row', {
+              org: p.organization_name,
+              plan: p.plan_name,
+              interval:
+                p.billing_interval === 'yearly'
+                  ? t('billing.interval.yearly')
+                  : t('billing.interval.monthly'),
+              amount: rupees(p.amount_paise),
+            })}
+          </AppText>
+          <AppText color="textMuted" selectable>
+            {t('admin.payments.ref', {
+              ref: p.reference,
+              name: p.submitted_by_name ?? p.submitted_by_email ?? '–',
+              date: shortDate(p.created_at),
+            })}
+          </AppText>
+          <View style={styles.actions}>
+            <Button
+              label={t('admin.payments.approve')}
+              loading={busy === p.id && !rejecting}
+              onPress={() => void review(p, true)}
+            />
+            <Button
+              label={t('admin.payments.reject')}
+              variant="ghost"
+              onPress={() => setRejecting(p)}
+            />
+          </View>
+        </Card>
+      ))}
+      <Sheet
+        visible={!!rejecting}
+        onClose={() => setRejecting(null)}
+        title={t('admin.payments.reject')}
+      >
+        <TextField
+          label={t('admin.payments.rejectNote')}
+          value={note}
+          onChangeText={setNote}
+          maxLength={200}
+        />
+        <Button
+          label={t('admin.payments.reject')}
+          loading={!!rejecting && busy === rejecting.id}
+          onPress={() => rejecting && void review(rejecting, false, note)}
+        />
+        <Button label={t('common.cancel')} variant="ghost" onPress={() => setRejecting(null)} />
+      </Sheet>
+    </>
+  );
+}
+
+/** The UPI ID clinics pay to (shown on their billing screen and in the QR code). */
+function UpiSettings() {
+  const t = useT();
+  const errorText = useErrorText();
+  const settings = useQuery({ queryKey: ['admin-settings'], queryFn: api.adminGetSettings });
+  const [vpa, setVpa] = useState<string | null>(null);
+  const [payee, setPayee] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const upi = settings.data?.upi;
+  if (!settings.data) return null;
+  const vpaValue = vpa ?? upi?.vpa ?? '';
+  const payeeValue = payee ?? upi?.payee ?? '';
+
+  async function save() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await api.adminSetUpi(vpaValue, payeeValue);
+      await settings.refetch();
+      setMessage({ tone: 'success', text: t('common.saved') });
+    } catch (e) {
+      setMessage({ tone: 'danger', text: errorText(e) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <SectionTitle>{t('admin.upi.title')}</SectionTitle>
+      <Card>
+        {!upi?.vpa ? <Banner tone="warning">{t('admin.upi.missing')}</Banner> : null}
+        <TextField
+          label={t('admin.upi.vpa')}
+          value={vpaValue}
+          onChangeText={setVpa}
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={130}
+        />
+        <TextField
+          label={t('admin.upi.payee')}
+          value={payeeValue}
+          onChangeText={setPayee}
+          maxLength={50}
+        />
+        {message ? <Banner tone={message.tone}>{message.text}</Banner> : null}
+        <Button
+          label={t('admin.upi.save')}
+          variant="secondary"
+          loading={busy}
+          onPress={() => void save()}
+        />
+      </Card>
+    </>
   );
 }
 
@@ -182,8 +348,11 @@ function OrgCard(props: {
         ) : null}
       </View>
       <AppText color="textMuted">
-        {t('admin.owner', { name: org.owner_name ?? '–', phone: org.owner_phone ?? '' })} ·{' '}
-        {shortDate(org.created_at)} · {t('admin.tokens7d', { count: org.tokens_7d })}
+        {t('admin.owner', {
+          name: org.owner_name ?? '–',
+          phone: org.owner_phone ?? org.owner_email ?? '',
+        })}{' '}
+        · {shortDate(org.created_at)} · {t('admin.tokens7d', { count: org.tokens_7d })}
       </AppText>
       {org.doctors.map((d, i) => (
         <AppText key={i}>
