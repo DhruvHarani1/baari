@@ -29,6 +29,8 @@ export interface TextFieldProps {
   onSubmitEditing?: () => void;
   /** Big centred digits, for OTP. */
   large?: boolean;
+  /** Several lines of text (notes, summaries). */
+  multiline?: boolean;
 }
 
 export function TextField(props: TextFieldProps) {
@@ -40,7 +42,12 @@ export function TextField(props: TextFieldProps) {
         {...input}
         accessibilityLabel={label}
         placeholderTextColor={colors.textMuted}
-        style={[styles.input, large && styles.inputLarge, error ? styles.inputError : null]}
+        style={[
+          styles.input,
+          large && styles.inputLarge,
+          input.multiline && styles.inputMultiline,
+          error ? styles.inputError : null,
+        ]}
       />
       {error || hint ? (
         <AppText
@@ -234,6 +241,7 @@ const styles = StyleSheet.create({
     ...typography.body,
   },
   inputLarge: { ...typography.title, textAlign: 'center', letterSpacing: 8 },
+  inputMultiline: { minHeight: 96, paddingTop: 10, textAlignVertical: 'top' },
   inputError: { borderColor: colors.danger },
   banner: { padding: spacing.md, borderRadius: radius.md },
   backdrop: {

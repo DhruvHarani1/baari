@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { normalizeEmail, normalizeIndianMobile } from '@baari/core';
+import { INVITABLE_ROLES, normalizeEmail, normalizeIndianMobile } from '@baari/core';
 import { toBaariError, type Tables } from '@baari/api';
 import {
   AppText,
@@ -65,7 +66,8 @@ export default function ClinicSettings() {
   });
 
   const [invitePhone, setInvitePhone] = useState('');
-  const [inviteRole, setInviteRole] = useState<'receptionist' | 'doctor'>('receptionist');
+  const [inviteRole, setInviteRole] = useState<(typeof INVITABLE_ROLES)[number]>('receptionist');
+  const [roleFor, setRoleFor] = useState<string | null>(null);
 
   const act = async (fn: () => Promise<unknown>, success: string) => {
     setError(null);
@@ -162,24 +164,44 @@ export default function ClinicSettings() {
           <SectionTitle>{t('settings.staff')}</SectionTitle>
           <Card>
             {(members.data?.members ?? []).map((m) => (
-              <ListRow
-                key={m.membership_id}
-                title={m.name ?? m.email ?? m.phone ?? ''}
-                subtitle={[t(`role.${m.role}`), m.email ?? m.phone].filter(Boolean).join(' · ')}
-                right={
-                  m.role === 'owner' ? (
-                    <Badge label={t('role.owner')} />
-                  ) : (
-                    <Button
-                      label={t('settings.remove')}
-                      variant="ghost"
-                      onPress={() =>
-                        act(() => api.removeMember(m.membership_id), t('common.saved'))
-                      }
-                    />
-                  )
-                }
-              />
+              <View key={m.membership_id}>
+                <ListRow
+                  title={m.name ?? m.email ?? m.phone ?? ''}
+                  subtitle={[t(`role.${m.role}`), m.email ?? m.phone].filter(Boolean).join(' · ')}
+                  onPress={
+                    m.role === 'owner'
+                      ? undefined
+                      : () => setRoleFor((x) => (x === m.membership_id ? null : m.membership_id))
+                  }
+                  right={
+                    m.role === 'owner' ? (
+                      <Badge label={t('role.owner')} />
+                    ) : (
+                      <Button
+                        label={t('settings.remove')}
+                        variant="ghost"
+                        onPress={() =>
+                          act(() => api.removeMember(m.membership_id), t('common.saved'))
+                        }
+                      />
+                    )
+                  }
+                />
+                {roleFor === m.membership_id ? (
+                  <ChipGroup
+                    label={t('settings.changeRole')}
+                    options={INVITABLE_ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))}
+                    selected={[m.role]}
+                    onToggle={(role) =>
+                      act(async () => {
+                        await api.setMemberRole(orgId, m.profile_id, role);
+                        setRoleFor(null);
+                        await queryClient.invalidateQueries({ queryKey: ['org-members', orgId] });
+                      }, t('common.saved'))
+                    }
+                  />
+                ) : null}
+              </View>
             ))}
             {(members.data?.invites ?? []).length ? (
               <AppText variant="label">{t('settings.pendingInvites')}</AppText>
@@ -212,10 +234,7 @@ export default function ClinicSettings() {
             )}
             <ChipGroup
               label={t('settings.inviteRole')}
-              options={[
-                { value: 'receptionist' as const, label: t('role.receptionist') },
-                { value: 'doctor' as const, label: t('role.doctor') },
-              ]}
+              options={INVITABLE_ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))}
               selected={[inviteRole]}
               onToggle={setInviteRole}
             />
