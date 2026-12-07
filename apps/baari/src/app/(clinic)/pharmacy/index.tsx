@@ -50,6 +50,11 @@ export default function Pharmacy() {
           label={t('pharmacy.addMedicine')}
           onPress={() => router.push('/pharmacy/medicine/edit')}
         />
+        <Button
+          variant="secondary"
+          label={t('purchase.open')}
+          onPress={() => router.push('/pharmacy/purchases')}
+        />
       </Row>
       {overview.error ? <Banner tone="danger">{errorText(overview.error)}</Banner> : null}
       {o ? (
@@ -145,6 +150,13 @@ export default function Pharmacy() {
         <>
           <SectionTitle>{t('pharmacy.lowStock')}</SectionTitle>
           {o.low_stock.length === 0 ? <AppText color="textMuted">{t('hms.none')}</AppText> : null}
+          {o.low_stock.length ? (
+            <Button
+              variant="secondary"
+              label={t('purchase.reorder')}
+              onPress={() => router.push('/pharmacy/purchase/new?reorder=1')}
+            />
+          ) : null}
           {o.low_stock.map((m) => (
             <ListRow
               key={m.id}

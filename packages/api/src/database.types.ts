@@ -2532,6 +2532,136 @@ export type Database = {
         };
         Relationships: [];
       };
+      purchase_items: {
+        Row: {
+          amount_paise: number;
+          batch_id: string | null;
+          batch_no: string;
+          cost_paise: number;
+          expiry_date: string;
+          id: string;
+          medicine_id: string;
+          mrp_paise: number | null;
+          name: string;
+          purchase_id: string;
+          quantity: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise: number;
+          batch_id?: string | null;
+          batch_no: string;
+          cost_paise: number;
+          expiry_date: string;
+          id?: string;
+          medicine_id: string;
+          mrp_paise?: number | null;
+          name: string;
+          purchase_id: string;
+          quantity: number;
+        };
+        Update: {
+          amount_paise?: number;
+          batch_id?: string | null;
+          batch_no?: string;
+          cost_paise?: number;
+          expiry_date?: string;
+          id?: string;
+          medicine_id?: string;
+          mrp_paise?: number | null;
+          name?: string;
+          purchase_id?: string;
+          quantity?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'purchase_items_batch_id_fkey';
+            columns: ['batch_id'];
+            isOneToOne: false;
+            referencedRelation: 'stock_batches';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchase_items_medicine_id_fkey';
+            columns: ['medicine_id'];
+            isOneToOne: false;
+            referencedRelation: 'medicines';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchase_items_purchase_id_fkey';
+            columns: ['purchase_id'];
+            isOneToOne: false;
+            referencedRelation: 'purchases';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      purchases: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invoice_date: string | null;
+          invoice_no: string | null;
+          notes: string | null;
+          organization_id: string;
+          paid_paise: number;
+          purchase_no: string;
+          supplier_id: string;
+          total_paise: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invoice_date?: string | null;
+          invoice_no?: string | null;
+          notes?: string | null;
+          organization_id: string;
+          paid_paise?: number;
+          purchase_no: string;
+          supplier_id: string;
+          total_paise?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invoice_date?: string | null;
+          invoice_no?: string | null;
+          notes?: string | null;
+          organization_id?: string;
+          paid_paise?: number;
+          purchase_no?: string;
+          supplier_id?: string;
+          total_paise?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'purchases_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchases_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'purchases_supplier_id_fkey';
+            columns: ['supplier_id'];
+            isOneToOne: false;
+            referencedRelation: 'suppliers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       queue_action_requests: {
         Row: {
           actor_profile_id: string | null;
@@ -3045,6 +3175,60 @@ export type Database = {
             columns: ['plan_id'];
             isOneToOne: false;
             referencedRelation: 'plans';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      suppliers: {
+        Row: {
+          address: string | null;
+          contact_name: string | null;
+          created_at: string;
+          drug_license_no: string | null;
+          email: string | null;
+          gstin: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          organization_id: string;
+          phone: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          contact_name?: string | null;
+          created_at?: string;
+          drug_license_no?: string | null;
+          email?: string | null;
+          gstin?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          organization_id: string;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string | null;
+          contact_name?: string | null;
+          created_at?: string;
+          drug_license_no?: string | null;
+          email?: string | null;
+          gstin?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          organization_id?: string;
+          phone?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'suppliers_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
             referencedColumns: ['id'];
           },
         ];
@@ -3628,6 +3812,7 @@ export type Database = {
         Args: { p_clinic?: Json; p_name: string; p_type?: Database['public']['Enums']['org_type'] };
         Returns: Json;
       };
+      create_purchase: { Args: { p_data: Json; p_org: string }; Returns: Json };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_shift: { Args: { p_id: string }; Returns: undefined };
       discharge_patient: {
@@ -3665,6 +3850,7 @@ export type Database = {
       get_patient_chart: { Args: { p_patient: string }; Returns: Json };
       get_pharmacy_overview: { Args: { p_clinic: string }; Returns: Json };
       get_public_token_status: { Args: { p_code: string }; Returns: Json };
+      get_purchase: { Args: { p_id: string }; Returns: Json };
       get_queue_snapshot: { Args: { p_queue_id: string }; Returns: Json };
       get_surgery: { Args: { p_id: string }; Returns: Json };
       invite_member: {
@@ -3729,13 +3915,19 @@ export type Database = {
         };
         Returns: Json;
       };
+      list_purchases: {
+        Args: { p_org: string; p_supplier?: string; p_unpaid_only?: boolean };
+        Returns: Json;
+      };
       list_shifts: { Args: { p_clinic: string; p_from: string; p_to: string }; Returns: Json };
+      list_suppliers: { Args: { p_org: string }; Returns: Json };
       list_surgeries: { Args: { p_clinic: string; p_from: string; p_to?: string }; Returns: Json };
       load_hospital_starter: { Args: { p_clinic: string }; Returns: Json };
       mark_arrived: { Args: { p_token_id: string }; Returns: Json };
       open_today_queue: { Args: { p_session_id: string }; Returns: Json };
       patient_for_token: { Args: { p_token: string }; Returns: Json };
       pause_queue: { Args: { p_message?: string; p_queue_id: string }; Returns: Json };
+      pay_purchase: { Args: { p_amount_paise: number; p_id: string }; Returns: Json };
       prioritize_token: { Args: { p_token_id: string }; Returns: Json };
       recall_token: { Args: { p_token_id: string }; Returns: Json };
       receive_stock: { Args: { p_data: Json; p_medicine: string }; Returns: Json };
@@ -3762,6 +3954,7 @@ export type Database = {
       save_patient: { Args: { p_data: Json; p_org: string }; Returns: Json };
       save_service: { Args: { p_data: Json; p_org: string }; Returns: Json };
       save_shift: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
+      save_supplier: { Args: { p_data: Json; p_org: string }; Returns: Json };
       save_surgery: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
       save_theatre: { Args: { p_clinic: string; p_data: Json }; Returns: Json };
       save_ward: { Args: { p_clinic: string; p_data: Json }; Returns: Json };

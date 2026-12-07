@@ -467,6 +467,69 @@ export type MedicineInput = Partial<Omit<Medicine, 'organization_id' | 'stock'>>
   name: string;
 };
 
+export interface Supplier {
+  id: string;
+  name: string;
+  contact_name: string | null;
+  phone: string | null;
+  email: string | null;
+  gstin: string | null;
+  drug_license_no: string | null;
+  address: string | null;
+  is_active: boolean;
+  purchased_paise?: number;
+  due_paise?: number;
+  last_purchase_at?: string | null;
+}
+export type SupplierInput = Partial<
+  Omit<Supplier, 'purchased_paise' | 'due_paise' | 'last_purchase_at'>
+> & { name: string };
+
+export interface PurchaseItem {
+  id: string;
+  medicine_id: string;
+  batch_id: string | null;
+  name: string;
+  batch_no: string;
+  expiry_date: string;
+  quantity: number;
+  cost_paise: number;
+  mrp_paise: number | null;
+  amount_paise: number;
+}
+
+export interface Purchase {
+  id: string;
+  supplier_id: string;
+  supplier_name: string;
+  purchase_no: string;
+  invoice_no: string | null;
+  invoice_date: string | null;
+  total_paise: number;
+  paid_paise: number;
+  notes: string | null;
+  created_at: string;
+  created_by_name: string | null;
+  item_count: number;
+  items: PurchaseItem[] | null;
+}
+
+export interface PurchaseInput {
+  supplier_id: string;
+  invoice_no?: string;
+  invoice_date?: string;
+  notes?: string;
+  paid_paise?: number;
+  items: {
+    medicine_id: string;
+    batch_no: string;
+    expiry_date: string;
+    quantity: number;
+    cost_paise: number;
+    mrp_paise?: number;
+  }[];
+}
+
 export interface StockBatch {
   id: string;
   medicine_id: string;
@@ -1271,6 +1334,31 @@ export function hospitalApi(client: BaariClient) {
       call<Bill, 'set_bill_insurance'>(client, 'set_bill_insurance', {
         p_bill: billId,
         p_data: data as never,
+      }),
+    saveSupplier: (orgId: string, data: SupplierInput) =>
+      call<Supplier, 'save_supplier'>(client, 'save_supplier', {
+        p_org: orgId,
+        p_data: data as never,
+      }),
+    listSuppliers: (orgId: string) =>
+      call<Supplier[], 'list_suppliers'>(client, 'list_suppliers', { p_org: orgId }),
+    createPurchase: (orgId: string, data: PurchaseInput) =>
+      call<Purchase, 'create_purchase'>(client, 'create_purchase', {
+        p_org: orgId,
+        p_data: data as never,
+      }),
+    listPurchases: (orgId: string, opts: { supplierId?: string; unpaidOnly?: boolean } = {}) =>
+      call<Purchase[], 'list_purchases'>(client, 'list_purchases', {
+        p_org: orgId,
+        p_supplier: opts.supplierId,
+        p_unpaid_only: opts.unpaidOnly ?? false,
+      }),
+    getPurchase: (id: string) =>
+      call<Purchase, 'get_purchase'>(client, 'get_purchase', { p_id: id }),
+    payPurchase: (id: string, amountPaise: number) =>
+      call<Purchase, 'pay_purchase'>(client, 'pay_purchase', {
+        p_id: id,
+        p_amount_paise: amountPaise,
       }),
     registerEmergency: (clinicId: string, data: ErRegistration) =>
       call<ErCase, 'register_emergency'>(client, 'register_emergency', {
