@@ -32,12 +32,20 @@ Free projects pause after a week without traffic: move baari-prod to Pro before 
    password or open Postgres port, and `supabase db push` stays compatible. This applies `supabase/migrations/` only. `seed.sql` (demo logins) is never pushed, and neither is
    `supabase/config.jsonc` (it contains local test OTP numbers).
 
-3. Auth settings (Management API `PATCH /v1/projects/<ref>/config/auth`):
-   - Email sign-in off; phone sign-in on; SMS confirmations on; OTP length 6, expiry 300 s.
-   - `site_url` = `https://app.baari.in`; additional redirect URLs: `baari://`.
-   - Rate limits: OTP 30/hour per project to start; raise after launch.
+3. Auth settings (Management API `PATCH /v1/projects/<ref>/config/auth`). Launch mode is **email code**
+   sign-in with phone OTP kept for later ([ADR 0005](../adr/0005-email-login-and-manual-upi-first.md)):
+   - Email on (`external_email_enabled`), `mailer_otp_length` 6, `mailer_otp_exp` 600 (done 2026-12-07).
+   - **Custom SMTP (founder, dashboard → Authentication → SMTP)**: Gmail app password to start. Supabase's
+     built-in mailer sends 2 emails/hour to team members only and refuses template changes on Free.
+   - After SMTP exists: subjects + contents of the `confirmation` and `magic_link` templates =
+     `supabase/templates/otp-code.html` (it shows `{{ .Token }}`; new users get "confirmation", returning
+     users "magic_link"), `rate_limit_email_sent` ≈ 100/hour, `smtp_max_frequency` 60.
+   - Phone: on, SMS confirmations on, OTP length 6, expiry 300 s (used again after DLT).
+   - `site_url` = the live web URL (now `https://baari-e5v.pages.dev`); additional redirect URLs: `baari://`.
    - **No** test OTP numbers in production. The dev project keeps the `+91 99999 000xx` test numbers
      (OTP `123456`, `sms_test_otp_valid_until` 2027-12-31) for testers and store reviewers.
+   - App switches (public build variables, Cloudflare + EAS): unset = email sign-in and no SMS.
+     `EXPO_PUBLIC_LOGIN_METHOD=phone` and `EXPO_PUBLIC_SMS_ENABLED=true` once MSG91 + DLT work.
 4. Send-SMS hook: set in the same auth PATCH (`hook_send_sms_enabled`, `hook_send_sms_uri` =
    `https://<ref>.supabase.co/functions/v1/send-sms-hook`, `hook_send_sms_secrets` = a random
    `v1,whsec_…` that Claude generates and also stores as the `SEND_SMS_HOOK_SECRET` function secret).
@@ -109,7 +117,14 @@ Android signing keystore generated and held by EAS (Expo → Credentials). Build
 5. First Play upload is manual **(founder)**; later ones: `eas submit -p android --profile production`
    (internal track, draft).
 
-## 4. Razorpay
+## 4. Payments
+
+Launch mode is **manual UPI** (`platform_settings.payment_mode = 'manual'`): the founder sets the UPI ID in
+`/admin`, owners pay and submit the UTR, the founder confirms in `/admin`. To switch to Razorpay after GST
+registration: do the steps below, then `update platform_settings set value = '"razorpay"' where key =
+'payment_mode';` on that project.
+
+### Razorpay
 
 1. Test mode first. Claude runs `node scripts/razorpay-create-plans.mjs` and stores the printed JSON
    as `RAZORPAY_PLANS`.
