@@ -34,6 +34,17 @@ Public values (a UPI ID, a domain name, your email) are fine to type in chat. Se
 
 ## Part 1: To go live with your first doctors (about 20 minutes)
 
+### 1.0 Merge my work into `main`: 1 min (do this first, and again whenever I say "ready to merge")
+
+The live website only shows what is on `main`, and I am not allowed to push to `main` myself.
+
+1. Open <https://github.com/DhruvHarani1/baari/compare/main...ccr-02cff68a-i60buz>.
+2. **Create pull request** → **Create pull request** → **Merge pull request** → **Confirm merge**.
+
+Cloudflare then redeploys <https://baari-e5v.pages.dev> in about 3 minutes. Every new branch push also gets its own
+preview at <https://ccr-02cff68a-i60buz.baari-e5v.pages.dev> (uses the test database), so you can try new features
+before merging.
+
 ### 1.1 Email sender for sign-in codes: 10 min
 
 Supabase's built-in mailer only sends 2 emails an hour and only to you, so the sign-in codes need your own sender.
@@ -77,7 +88,9 @@ extended by a month or a year, after the trial) or **Reject** with a reason the 
 
 ### 1.3 Install the Android test app: 2 min
 
-I send you a download link for each new test build. Open it on an Android phone → install (allow "install unknown
+Latest build (email sign-in, push notifications):
+<https://expo.dev/artifacts/eas/Vp8BgsFS3-EMNU--blGKr36YtIXDU1PszidbvPOACnk.apk>. I send you a new link for each test
+build. Open it on an Android phone → install (allow "install unknown
 apps" once). Test builds use the **dev** database. Doctors can also just use the website on any phone or PC.
 
 ### 1.4 Old Bhu-Setu services: 3 min (if they still exist)
@@ -156,6 +169,13 @@ it daily: <https://supabase.com/dashboard/org/ddnkotvazzpludjoqxim/billing> → 
 
 ---
 
+## Hospital edition (being built now)
+
+Baari is growing from a token queue into a full hospital management system (patients, OPD, prescriptions, lab,
+pharmacy, beds and admissions, hospital billing, dashboards). I build it continuously on the branch; **nothing is needed
+from you** for it, except merging (1.0) when you want it live. Try it on the preview link first. Before you show it to
+a hospital, tell me their name and logo if you want the demo to use them.
+
 ## What I do on my own (no action from you)
 
 - Keep the database, backend and website updated (every merge to `main` redeploys the website).
@@ -176,6 +196,7 @@ it daily: <https://supabase.com/dashboard/org/ddnkotvazzpludjoqxim/billing> → 
 
 **Now**
 
+- [ ] 1.0 Merge `ccr-02cff68a-i60buz` into `main` (email sign-in + UPI are not live until then)
 - [ ] 1.1 Gmail app password + SMTP in Supabase (prod and dev) → "SMTP done"
 - [ ] 1.2 Sign in, become admin, set your UPI ID
 - [ ] 1.3 New Android test app installed
