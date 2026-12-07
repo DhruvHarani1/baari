@@ -37,6 +37,20 @@ export default function HospitalHome() {
     refetchInterval: 60_000,
   });
   const d = dash.data;
+  const showAppts = can('patients.write') || can('clinical.read');
+  const appts = useQuery({
+    queryKey: ['appointments', clinicId, today, null],
+    enabled: !!clinicId && showAppts,
+    queryFn: () => api.listAppointments(clinicId, today),
+  });
+  const ot = useQuery({
+    queryKey: ['surgeries', clinicId, today],
+    enabled: !!clinicId && can('ipd'),
+    queryFn: () => api.listSurgeries(clinicId, today),
+  });
+  const apptsOpen = (appts.data ?? []).filter(
+    (a) => a.status === 'booked' || a.status === 'arrived',
+  );
   const go = (href: string) => () => router.push(href as never);
   if (!activeClinic) return null;
 
@@ -50,6 +64,23 @@ export default function HospitalHome() {
           tone="primary"
           onPress={go('/queue')}
         />,
+        appts.data ? (
+          <Stat
+            key="appts"
+            label={t('appt.title')}
+            value={appts.data.filter((a) => a.status !== 'cancelled').length}
+            hint={t('hms.kpi.waiting', { count: apptsOpen.length })}
+            onPress={go('/appointments')}
+          />
+        ) : null,
+        ot.data && ot.data.theatres.length ? (
+          <Stat
+            key="ot"
+            label={t('ot.title')}
+            value={ot.data.surgeries.filter((x) => x.status !== 'cancelled').length}
+            onPress={go('/ot')}
+          />
+        ) : null,
         d.consultations_today != null ? (
           <Stat
             key="consult"
@@ -133,6 +164,7 @@ export default function HospitalHome() {
 
   const actions = [
     can('patients.write') && { label: t('hms.action.register'), href: '/patients/edit' },
+    can('patients.write') && { label: t('appt.new'), href: '/appointments?book=1' },
     can('billing') && { label: t('hms.action.newBill'), href: '/bills/new' },
     can('ipd') && { label: t('hms.action.admit'), href: '/ipd' },
     (can('lab') || can('clinical.write')) && { label: t('hms.action.labOrder'), href: '/lab/new' },

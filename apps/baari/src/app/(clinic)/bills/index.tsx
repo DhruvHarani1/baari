@@ -7,6 +7,7 @@ import { AppText, Badge, Banner, Button, ListRow, maxDeskWidth, Screen } from '@
 import { Loading } from '@/components/loading';
 import { Row, Tabs } from '@/components/hms/ui';
 import { api } from '@/lib/backend';
+import { exportCsv } from '@/lib/csv';
 import { useErrorText } from '@/lib/errors';
 import { addDays, fmtDate, fmtDateTime, inr, useHms } from '@/lib/hms';
 import { useT } from '@/lib/i18n';
@@ -41,6 +42,34 @@ export default function Bills() {
             variant="secondary"
             label={t('hms.module.reports')}
             onPress={() => router.push('/collections')}
+          />
+        ) : null}
+        {can('billing') || can('reports') ? (
+          <Button
+            variant="secondary"
+            label={t('claims.title')}
+            onPress={() => router.push('/claims')}
+          />
+        ) : null}
+        {rows.length ? (
+          <Button
+            variant="ghost"
+            label={t('export.csv')}
+            onPress={() =>
+              exportCsv(`bills-${mode === 'unpaid' ? 'unpaid' : date}.csv`, [
+                ['Bill', 'Date', 'Patient', 'UHID', 'Status', 'Total', 'Paid', 'Due'],
+                ...rows.map((b) => [
+                  b.bill_no,
+                  b.created_at.slice(0, 10),
+                  b.patient_name,
+                  b.uhid,
+                  b.status,
+                  b.total_paise / 100,
+                  b.paid_paise / 100,
+                  b.due_paise / 100,
+                ]),
+              ])
+            }
           />
         ) : null}
       </Row>

@@ -17,6 +17,7 @@ import {
 } from '@baari/ui';
 import { Loading } from '@/components/loading';
 import { BillLines, PaymentList } from '@/components/hms/bill-view';
+import { InsuranceCard, InsuranceForm } from '@/components/hms/insurance-sheet';
 import { PatientBanner } from '@/components/hms/patient-banner';
 import { PaymentFields, type PaymentDraft } from '@/components/hms/payment-fields';
 import { Row } from '@/components/hms/ui';
@@ -33,7 +34,7 @@ export default function BillDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { can } = useHms();
   const bill = useQuery({ queryKey: ['bill', id], queryFn: () => api.getBill(id) });
-  const [sheet, setSheet] = useState<'pay' | 'refund' | 'cancel' | null>(null);
+  const [sheet, setSheet] = useState<'pay' | 'refund' | 'cancel' | 'insurance' | null>(null);
   const [payment, setPayment] = useState<PaymentDraft>({
     amount: '',
     method: 'cash',
@@ -110,6 +111,14 @@ export default function BillDetail() {
         </Row>
         <BillLines bill={b} />
       </Card>
+      {b.insurer ? (
+        <InsuranceCard
+          bill={b}
+          onEdit={
+            can('billing') && b.status !== 'cancelled' ? () => setSheet('insurance') : undefined
+          }
+        />
+      ) : null}
       <Card>
         <AppText variant="heading">{t('bills.payments')}</AppText>
         <PaymentList bill={b} />
@@ -130,6 +139,13 @@ export default function BillDetail() {
             label={t('bills.finalize')}
             onPress={() => run(() => api.finalizeBill(b.id), t('hms.saved'))}
             loading={busy}
+          />
+        ) : null}
+        {!b.insurer && can('billing') && b.status !== 'cancelled' ? (
+          <Button
+            variant="secondary"
+            label={t('claims.addInsurance')}
+            onPress={() => setSheet('insurance')}
           />
         ) : null}
         <Button
@@ -171,6 +187,23 @@ export default function BillDetail() {
           onPress={() => pay(sheet === 'refund' ? -1 : 1)}
           loading={busy}
         />
+      </Sheet>
+      <Sheet
+        visible={sheet === 'insurance'}
+        onClose={() => setSheet(null)}
+        title={t('claims.insurance')}
+      >
+        {sheet === 'insurance' ? (
+          <InsuranceForm
+            bill={b}
+            onSaved={(next) => {
+              queryClient.setQueryData(['bill', id], next);
+              void queryClient.invalidateQueries({ queryKey: ['claims'] });
+              setSheet(null);
+              setNotice(t('hms.saved'));
+            }}
+          />
+        ) : null}
       </Sheet>
       <Sheet visible={sheet === 'cancel'} onClose={() => setSheet(null)} title={t('bills.cancel')}>
         {error ? <Banner tone="danger">{error}</Banner> : null}

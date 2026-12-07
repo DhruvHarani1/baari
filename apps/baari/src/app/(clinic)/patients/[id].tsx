@@ -106,6 +106,13 @@ export default function PatientChartScreen() {
             onPress={() => setVitalsOpen(true)}
           />
         ) : null}
+        {can('patients.write') ? (
+          <Button
+            variant="secondary"
+            label={t('appt.new')}
+            onPress={() => router.push(`/appointments?patient=${p.id}`)}
+          />
+        ) : null}
         {can('billing') ? (
           <Button
             variant="secondary"

@@ -40,12 +40,17 @@ export default function Appointments() {
   const errorText = useErrorText();
   const ageSex = useAgeSex();
   const queryClient = useQueryClient();
-  const { patient: patientParam } = useLocalSearchParams<{ patient?: string }>();
+  const { patient: patientParam, book } = useLocalSearchParams<{
+    patient?: string;
+    book?: string;
+  }>();
   const { clinicId, today, can } = useHms();
   const doctors = useClinicDoctors(clinicId);
   const [date, setDate] = useState(today);
   const [doctor, setDoctor] = useState<string | null>(null);
-  const [editing, setEditing] = useState<Appointment | 'new' | null>(patientParam ? 'new' : null);
+  const [editing, setEditing] = useState<Appointment | 'new' | null>(
+    patientParam || book ? 'new' : null,
+  );
   const [cancelling, setCancelling] = useState<Appointment | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);

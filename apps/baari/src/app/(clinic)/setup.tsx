@@ -169,6 +169,17 @@ export default function Setup() {
         <>
           <StarterCard busy={busy} onLoad={loadStarter} />
           <ListRow title={t('lab.tests')} onPress={() => router.push('/lab/tests')} />
+          <ListRow
+            title={t('ot.theatres')}
+            subtitle={t('ot.addTheatre')}
+            onPress={() => router.push('/ot')}
+          />
+          <ListRow title={t('roster.title')} onPress={() => router.push('/roster')} />
+          <ListRow
+            title={t('audit.title')}
+            subtitle={t('audit.hint')}
+            onPress={() => router.push('/audit')}
+          />
           <ListRow title={t('pharmacy.medicines')} onPress={() => router.push('/pharmacy')} />
           <ListRow
             title={t('setup.staff')}
