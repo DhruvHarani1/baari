@@ -790,6 +790,37 @@ export interface InsuranceInput {
   approved_paise?: number | null;
   claim_notes?: string;
 }
+export interface HospitalAnalytics {
+  from: string;
+  to: string;
+  daily: {
+    date: string;
+    consultations: number;
+    new_patients: number;
+    admissions: number;
+    revenue_paise: number;
+  }[];
+  totals: {
+    consultations: number;
+    new_patients: number;
+    appointments: number;
+    no_shows: number;
+    admissions: number;
+    discharges: number;
+    avg_stay_days: number | null;
+    surgeries: number;
+    lab_tests: number;
+    beds: number;
+    occupancy_pct: number | null;
+    revenue_paise: number;
+  };
+  by_doctor: { name: string; consultations: number }[];
+  revenue_by_category: Partial<Record<ServiceCategory, number>>;
+  top_tests: { name: string; count: number }[];
+  /** Null unless the viewer may read clinical data (counts only, no patients). */
+  top_diagnoses: { name: string; count: number }[] | null;
+}
+
 export interface Claim {
   id: string;
   bill_no: string;
@@ -1186,6 +1217,12 @@ export function hospitalApi(client: BaariClient) {
       call<Bill, 'set_bill_insurance'>(client, 'set_bill_insurance', {
         p_bill: billId,
         p_data: data as never,
+      }),
+    getHospitalAnalytics: (clinicId: string, from: string, to: string) =>
+      call<HospitalAnalytics, 'get_hospital_analytics'>(client, 'get_hospital_analytics', {
+        p_clinic: clinicId,
+        p_from: from,
+        p_to: to,
       }),
     listClaims: (clinicId: string, status?: ClaimStatus) =>
       call<Claim[], 'list_claims'>(client, 'list_claims', { p_clinic: clinicId, p_status: status }),

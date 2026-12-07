@@ -169,6 +169,7 @@ export default function HospitalHome() {
     can('ipd') && { label: t('hms.action.admit'), href: '/ipd' },
     (can('lab') || can('clinical.write')) && { label: t('hms.action.labOrder'), href: '/lab/new' },
     can('pharmacy') && { label: t('hms.action.dispense'), href: '/pharmacy/dispense' },
+    (can('reports') || can('setup')) && { label: t('analytics.open'), href: '/analytics' },
   ].filter(Boolean) as { label: string; href: string }[];
 
   const revenue = d?.revenue_7d ?? [];

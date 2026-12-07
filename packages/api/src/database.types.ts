@@ -3628,6 +3628,10 @@ export type Database = {
       };
       get_display: { Args: { p_code: string }; Returns: Json };
       get_encounter: { Args: { p_id: string }; Returns: Json };
+      get_hospital_analytics: {
+        Args: { p_clinic: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
       get_hospital_dashboard: { Args: { p_clinic: string }; Returns: Json };
       get_lab_order: { Args: { p_order: string }; Returns: Json };
       get_medicine_detail: { Args: { p_medicine: string }; Returns: Json };
